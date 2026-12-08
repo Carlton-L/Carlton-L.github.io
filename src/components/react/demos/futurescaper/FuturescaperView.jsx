@@ -19,6 +19,14 @@ import './futurescaper-view.css';
 /** Drawn once the demo document's island has mounted. */
 const drawn = (doc) => !!doc.querySelector('astro-island')?.childElementCount || !!doc.querySelector('style');
 
+// DemoFrame's stock LIVE label says "synthetic data". This run was recorded from the product.
+const LABEL = (
+  <span>
+    <b>LIVE</b>
+    <span className="demoframe-long"> — REAL PRODUCT CODE, ONE RECORDED RUN</span>
+  </span>
+);
+
 function LiveMap() {
   const frame = useRef(null);
   const box = useRef(null);
@@ -48,8 +56,8 @@ function LiveMap() {
       <ProductFrame
         ref={frame}
         src="/demos/futurescaper/?start=wait"
-        width={1160}
-        height={740}
+        width={1280}
+        height={800}
         fixedDesktop
         interactive={active}
         title="Futurescaper, the product's map page on a recorded run"
@@ -77,7 +85,7 @@ function LiveMap() {
 
 export default function FuturescaperView() {
   return (
-    <DemoFrame title="AGENTS.scn · the product's own map, one recorded run" label="live" fill={false}>
+    <DemoFrame title="AGENTS.scn · the product's own map" label={LABEL} fill={false}>
       <LiveMap />
     </DemoFrame>
   );

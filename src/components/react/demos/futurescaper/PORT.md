@@ -52,7 +52,8 @@ seam a longer path here.
   kept: a POST is accepted with a job address, and the result arrives there as one event. Signed
   out for `/api/auth/me`, a fixed allowance for `/api/futurescape/usage`, an empty list for
   related subjects.
-- `runtime/recording.ts` answers the build and Balance from the recorded run, call by call:
+- `runtime/recording-core.js` (bound to the fixtures in `recording.ts`) answers the build and
+  Balance from the recorded run, call by call:
   `/generate` gets the first-order cards, `/expand` the recorded children of the parent it names,
   `/ideas` the recorded action for its target. The product's own build code decides which calls
   to make and where each card goes. A Balance call for a dimension the recording did not balance
