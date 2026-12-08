@@ -39,3 +39,5 @@ Replay logs: `<project>-<topic>.replay.jsonl` (one `{t, event, data}` per line,
 | `engine/smr-run.js` | `demos/engine/` (Engine workflow demo) | Hand-authored synthetic run, generated from `engine/smr-run.source.mjs` by `scripts/engine-run/build-engine-run.mjs` (see `engine/README.md`) |
 | `fast-lab-builder.js` | `demos/fast/FastLabBuilderDemo.jsx` | Hand-authored synthetic Lab Builder run: answers, draft, subject searches, board, three revision requests |
 | `futurescaper-ocean-plastics.json` | `demos/futurescaper/FuturescaperDemo.jsx` | Hand-authored synthetic futurescape (46 nodes incl. 3 actions, 5 orders, 1 DAG node) |
+| `futurescaper-agents-build.json` | `demos/futurescaper/` (the live map, from step 7 of the port) | One real Asymmetric Priority build recorded from the product and sanitized: 37 cards in the product's own shape, 15 batches in the order the build made them. Checked by `tests/unit/futurescaper-fixtures.test.mjs` |
+| `futurescaper-agents-balance.json` | same | The 9 cards one recorded Balance run added to that build: 3 each for Environmental and Ethical (the thin ones) and Technological |

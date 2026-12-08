@@ -1,0 +1,1042 @@
+{
+ "_meta": {
+  "recorded": true,
+  "sanitized": true,
+  "recordedAt": "2026-12-07",
+  "product": "Futurescaper, Asymmetric Priority, standard density",
+  "note": "One real build recorded from the product and exported as JSON. Consequences are in the product's own Consequence shape. Changes: job ids removed from action ids; one of two actions titled \"Apprentice Quota Mandate\" dropped; Google News redirect links replaced by the article's own address where it was found, and removed (title kept) where it was not. Batches are the calls the build made: cards from one call share the timestamp in their id; t is milliseconds from the first call. Positions are not stored. The product's layout code computes them."
+ },
+ "input": {
+  "title": "Widespread adoption of AI agents in knowledge work",
+  "description": "AI agents can handle 80% of routine knowledge work on their own, across most industries: email triage, report writing, scheduling, data analysis and code review. What follows?",
+  "horizon": "near",
+  "verbosity": "concise",
+  "contextScope": "all"
+ },
+ "generationConfig": {
+  "strategy": "asymmetric",
+  "density": "standard",
+  "imagination": "balanced"
+ },
+ "batches": [
+  {
+   "kind": "generate",
+   "order": 1,
+   "parent": "seed",
+   "t": 0,
+   "ids": [
+    "c1-1796675696581-0",
+    "c1-1796675696581-1",
+    "c1-1796675696581-2",
+    "c1-1796675696581-3",
+    "c1-1796675696581-4",
+    "c1-1796675696581-5",
+    "c1-1796675696581-6"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-2",
+   "t": 955,
+   "ids": [
+    "c2-1796675697536-0"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-1",
+   "t": 2323,
+   "ids": [
+    "c2-1796675698904-0",
+    "c2-1796675698904-1",
+    "c2-1796675698904-2",
+    "c2-1796675698904-3",
+    "c2-1796675698904-4"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-0",
+   "t": 2404,
+   "ids": [
+    "c2-1796675698985-0",
+    "c2-1796675698985-1",
+    "c2-1796675698985-2",
+    "c2-1796675698985-3",
+    "c2-1796675698985-4"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-5",
+   "t": 3446,
+   "ids": [
+    "c2-1796675700027-0"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-3",
+   "t": 3453,
+   "ids": [
+    "c2-1796675700034-0"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-4",
+   "t": 3559,
+   "ids": [
+    "c2-1796675700140-0"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 2,
+   "parent": "c1-1796675696581-6",
+   "t": 4857,
+   "ids": [
+    "c2-1796675701438-0"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 3,
+   "parent": "c2-1796675698904-1",
+   "t": 6274,
+   "ids": [
+    "c3-1796675702855-0",
+    "c3-1796675702855-1",
+    "c3-1796675702855-2"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 3,
+   "parent": "c2-1796675697536-0",
+   "t": 6340,
+   "ids": [
+    "c3-1796675702921-0",
+    "c3-1796675702921-1",
+    "c3-1796675702921-2"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 3,
+   "parent": "c2-1796675698985-0",
+   "t": 6366,
+   "ids": [
+    "c3-1796675702947-0",
+    "c3-1796675702947-1",
+    "c3-1796675702947-2"
+   ]
+  },
+  {
+   "kind": "expand",
+   "order": 3,
+   "parent": "c2-1796675698985-1",
+   "t": 8239,
+   "ids": [
+    "c3-1796675704820-0",
+    "c3-1796675704820-1",
+    "c3-1796675704820-2"
+   ]
+  },
+  {
+   "kind": "ideas",
+   "order": 2,
+   "parent": "c1-1796675696581-0",
+   "ids": [
+    "sol-c1-1796675696581-0-0"
+   ]
+  },
+  {
+   "kind": "ideas",
+   "order": 4,
+   "parent": "c3-1796675702947-2",
+   "ids": [
+    "sol-c3-1796675702947-2-0"
+   ]
+  },
+  {
+   "kind": "ideas",
+   "order": 2,
+   "parent": "c1-1796675696581-1",
+   "ids": [
+    "sol-c1-1796675696581-1-0"
+   ]
+  }
+ ],
+ "consequences": [
+  {
+   "id": "c1-1796675696581-0",
+   "text": "Routine entry-level knowledge jobs shrink fast, hitting graduates and junior staff hardest.",
+   "sentiment": "negative",
+   "category": "social",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "critical",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbjz0-0",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675696604,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    },
+    {
+     "id": "note-cite-mxdqbjz0-1",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675696604
+    }
+   ]
+  },
+  {
+   "id": "c1-1796675696581-1",
+   "text": "Enterprises rapidly deploy business-task agents inside email, CRM and coding tools.",
+   "sentiment": "positive",
+   "category": "technological",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "immediate",
+   "probability": "probable",
+   "importance": "critical",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbjz0-2",
+     "kind": "link",
+     "title": "Who’s Adopting AI Agents—and What They’re Actually Doing With Them | Working Knowledge - Harvard Business School",
+     "source": "research",
+     "addedAt": 1796675696604,
+     "url": "https://www.library.hbs.edu/working-knowledge/whos-adopting-ai-agents-and-what-theyre-actually-doing-with-them"
+    },
+    {
+     "id": "note-cite-mxdqbjz0-3",
+     "kind": "link",
+     "title": "How agents are transforming work - OpenAI",
+     "source": "research",
+     "addedAt": 1796675696604,
+     "url": "https://openai.com/index/how-agents-are-transforming-work/"
+    },
+    {
+     "id": "note-cite-mxdqbjz0-4",
+     "kind": "link",
+     "title": "AI agent",
+     "source": "research",
+     "addedAt": 1796675696604,
+     "url": "https://en.wikipedia.org/wiki/AI_agent"
+    }
+   ]
+  },
+  {
+   "id": "c1-1796675696581-2",
+   "text": "Firms cut back-office headcount and shift spending to agent licensing and integration.",
+   "sentiment": "negative",
+   "category": "economic",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbjz0-5",
+     "kind": "link",
+     "title": "From AI ambition to AI outcomes: deploying agents at scale - Tomorrow's Affairs",
+     "source": "research",
+     "addedAt": 1796675696604
+    },
+    {
+     "id": "note-cite-mxdqbjz0-6",
+     "kind": "link",
+     "title": "Working with AI - Anthropic",
+     "source": "research",
+     "addedAt": 1796675696604
+    }
+   ]
+  },
+  {
+   "id": "c1-1796675696581-3",
+   "text": "Data-center electricity demand and chip supply pressures rise as agent workloads scale.",
+   "sentiment": "negative",
+   "category": "environmental",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium"
+  },
+  {
+   "id": "c1-1796675696581-4",
+   "text": "Governments launch reviews of agent labor displacement and weigh automation taxes.",
+   "sentiment": "neutral",
+   "category": "political",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium"
+  },
+  {
+   "id": "c1-1796675696581-5",
+   "text": "Companies face liability disputes when autonomous agents make costly or harmful errors.",
+   "sentiment": "negative",
+   "category": "legal",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbjz1-7",
+     "kind": "link",
+     "title": "TheAgentCompany: Benchmarking LLM Agents on Consequential Real World Tasks",
+     "source": "research",
+     "addedAt": 1796675696605,
+     "url": "https://doi.org/10.52202/085713-0315"
+    }
+   ]
+  },
+  {
+   "id": "c1-1796675696581-6",
+   "text": "Workers and managers wrestle with trust, accountability and meaning when agents decide.",
+   "sentiment": "neutral",
+   "category": "ethical",
+   "order": 1,
+   "parentIds": [
+    "seed"
+   ],
+   "timeFrame": "immediate",
+   "probability": "probable",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbjz1-8",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675696605
+    },
+    {
+     "id": "note-cite-mxdqbjz1-9",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675696605,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675697536-0",
+   "text": "Junior hiring collapses as entry-level analyst and assistant roles vanish, thinning the talent pipeline.",
+   "sentiment": "negative",
+   "category": "social",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-2"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "critical",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbkpf-10",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675697555
+    },
+    {
+     "id": "note-cite-mxdqbkpf-11",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675697555,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675698904-0",
+   "text": "SaaS vendors pivot to agent-native APIs, making seat-based licensing obsolete and triggering pricing wars.",
+   "sentiment": "negative",
+   "category": "economic",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbltt-12",
+     "kind": "link",
+     "title": "From AI ambition to AI outcomes: deploying agents at scale - Tomorrow's Affairs",
+     "source": "research",
+     "addedAt": 1796675699009
+    },
+    {
+     "id": "note-cite-mxdqbltt-13",
+     "kind": "link",
+     "title": "AI agent",
+     "source": "research",
+     "addedAt": 1796675699009,
+     "url": "https://en.wikipedia.org/wiki/AI_agent"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675698904-1",
+   "text": "Junior staff lose the routine tasks they once learned on, thinning the pipeline of senior experts.",
+   "sentiment": "negative",
+   "category": "social",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "critical",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbltt-14",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675699009
+    },
+    {
+     "id": "note-cite-mxdqbltt-15",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675699009,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675698904-2",
+   "text": "Agent actions on CRM and email create audit gaps that regulators and courts struggle to attribute.",
+   "sentiment": "negative",
+   "category": "legal",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "timeFrame": "immediate",
+   "probability": "plausible",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbltt-16",
+     "kind": "link",
+     "title": "Working with AI - Anthropic",
+     "source": "research",
+     "addedAt": 1796675699009
+    },
+    {
+     "id": "note-cite-mxdqbltt-17",
+     "kind": "link",
+     "title": "TheAgentCompany: Benchmarking LLM Agents on Consequential Real World Tasks",
+     "source": "research",
+     "addedAt": 1796675699009,
+     "url": "https://doi.org/10.52202/085713-0315"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675698904-3",
+   "text": "Trust failures in early deployments stall full rollout, forcing costly human-in-the-loop oversight layers.",
+   "sentiment": "neutral",
+   "category": "technological",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "timeFrame": "immediate",
+   "probability": "probable",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbltt-18",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675699009
+    },
+    {
+     "id": "note-cite-mxdqbltt-19",
+     "kind": "link",
+     "title": "WorkArena: How Capable Are Web Agents at Solving Common Knowledge Work Tasks?",
+     "source": "research",
+     "addedAt": 1796675699009,
+     "url": "https://doi.org/10.48550/arxiv.2403.07718"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675698904-4",
+   "text": "Agent-generated email volume surges, forcing enterprises to deploy counter-agents just to filter inboxes.",
+   "sentiment": "negative",
+   "category": "technological",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbltt-20",
+     "kind": "link",
+     "title": "Who’s Adopting AI Agents—and What They’re Actually Doing With Them | Working Knowledge - Harvard Business School",
+     "source": "research",
+     "addedAt": 1796675699009,
+     "url": "https://www.library.hbs.edu/working-knowledge/whos-adopting-ai-agents-and-what-theyre-actually-doing-with-them"
+    },
+    {
+     "id": "note-cite-mxdqbltt-21",
+     "kind": "link",
+     "title": "How agents are transforming work - OpenAI",
+     "source": "research",
+     "addedAt": 1796675699009,
+     "url": "https://openai.com/index/how-agents-are-transforming-work/"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675698985-0",
+   "text": "Law and accounting firms abandon formal junior associate and trainee pipelines, thinning future partner ranks.",
+   "sentiment": "negative",
+   "category": "economic",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "critical"
+  },
+  {
+   "id": "c2-1796675698985-1",
+   "text": "Graduate unemployment spikes, fueling political pressure for state-funded entry-level job guarantees.",
+   "sentiment": "negative",
+   "category": "political",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "timeFrame": "immediate",
+   "probability": "plausible",
+   "importance": "high"
+  },
+  {
+   "id": "c2-1796675698985-2",
+   "text": "Universities lose pricing power as degree-to-job promises weaken, forcing curriculum overhaul toward agent supervision.",
+   "sentiment": "neutral",
+   "category": "social",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium"
+  },
+  {
+   "id": "c2-1796675698985-3",
+   "text": "Entry-level wage floors collapse, widening generational wealth gaps and delaying household formation for young workers.",
+   "sentiment": "negative",
+   "category": "economic",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "high"
+  },
+  {
+   "id": "c2-1796675698985-4",
+   "text": "Surprising: demand surges for apprenticeship-style 'agent wrangler' roles, but employers demand prior experience, locking out the same graduates.",
+   "sentiment": "negative",
+   "category": "technological",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbluz-22",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675699051
+    },
+    {
+     "id": "note-cite-mxdqbluz-23",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675699051,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675700027-0",
+   "text": "Insurers launch dedicated AI-agent liability policies with mandatory audit trails and exclusions for unsupervised autonomy.",
+   "sentiment": "positive",
+   "category": "economic",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-5"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbmmx-24",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675700057
+    },
+    {
+     "id": "note-cite-mxdqbmmx-25",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675700057,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675700034-0",
+   "text": "Power-constrained regions impose data-center moratoriums, pushing agent workloads to higher-cost, dirtier energy contracts.",
+   "sentiment": "negative",
+   "category": "political",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-3"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbmn8-26",
+     "kind": "link",
+     "title": "From AI ambition to AI outcomes: deploying agents at scale - Tomorrow's Affairs",
+     "source": "research",
+     "addedAt": 1796675700068
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675700140-0",
+   "text": "Firms accelerate agent deployment before tax rules land, front-running displacement reviews.",
+   "sentiment": "negative",
+   "category": "economic",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-4"
+   ],
+   "timeFrame": "immediate",
+   "probability": "probable",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbmpq-27",
+     "kind": "link",
+     "title": "From AI ambition to AI outcomes: deploying agents at scale - Tomorrow's Affairs",
+     "source": "research",
+     "addedAt": 1796675700158
+    },
+    {
+     "id": "note-cite-mxdqbmpq-28",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675700158,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c2-1796675701438-0",
+   "text": "Firms adopt formal agent-accountability policies and audit trails to assign responsibility for AI-driven errors.",
+   "sentiment": "neutral",
+   "category": "legal",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-6"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbnpt-29",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675701457
+    },
+    {
+     "id": "note-cite-mxdqbnpt-30",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675701457,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702855-0",
+   "text": "Firms reintroduce paid junior 'apprenticeship' roles, treating early-career hiring as a training cost rather than a productivity gain.",
+   "sentiment": "positive",
+   "category": "economic",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698904-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbot6-31",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675702874
+    },
+    {
+     "id": "note-cite-mxdqbot6-32",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675702874,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702855-1",
+   "text": "Entry-level knowledge jobs shrink sharply, delaying a generation's career start and fueling graduate underemployment and political discontent.",
+   "sentiment": "negative",
+   "category": "political",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698904-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "critical",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbot6-33",
+     "kind": "link",
+     "title": "Who’s Adopting AI Agents—and What They’re Actually Doing With Them | Working Knowledge - Harvard Business School",
+     "source": "research",
+     "addedAt": 1796675702874,
+     "url": "https://www.library.hbs.edu/working-knowledge/whos-adopting-ai-agents-and-what-theyre-actually-doing-with-them"
+    },
+    {
+     "id": "note-cite-mxdqbot6-34",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675702874,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702855-2",
+   "text": "Expertise-dependent fields like law and audit face quiet quality erosion as fewer trained mid-level reviewers catch costly errors.",
+   "sentiment": "negative",
+   "category": "ethical",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698904-1"
+   ],
+   "timeFrame": "long-term",
+   "probability": "plausible",
+   "importance": "medium"
+  },
+  {
+   "id": "c3-1796675702921-0",
+   "text": "Law and consulting firms rebuild apprenticeship via AI-supervised 'agent manager' tracks for graduates.",
+   "sentiment": "positive",
+   "category": "economic",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675697536-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "high",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbov5-35",
+     "kind": "link",
+     "title": "Who’s Adopting AI Agents—and What They’re Actually Doing With Them | Working Knowledge - Harvard Business School",
+     "source": "research",
+     "addedAt": 1796675702945,
+     "url": "https://www.library.hbs.edu/working-knowledge/whos-adopting-ai-agents-and-what-theyre-actually-doing-with-them"
+    },
+    {
+     "id": "note-cite-mxdqbov5-36",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675702945,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702921-1",
+   "text": "Universities lose employer signals for entry credentials, forcing curricula toward agent-oversight skills.",
+   "sentiment": "negative",
+   "category": "social",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675697536-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbov5-37",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675702945
+    },
+    {
+     "id": "note-cite-mxdqbov5-38",
+     "kind": "link",
+     "title": "Working with AI - Anthropic",
+     "source": "research",
+     "addedAt": 1796675702945
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702921-2",
+   "text": "Governments mandate junior-hiring quotas or apprentice subsidies to protect the pipeline.",
+   "sentiment": "positive",
+   "category": "political",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675697536-0"
+   ],
+   "timeFrame": "immediate",
+   "probability": "possible",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbov5-39",
+     "kind": "link",
+     "title": "From AI ambition to AI outcomes: deploying agents at scale - Tomorrow's Affairs",
+     "source": "research",
+     "addedAt": 1796675702945
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702947-0",
+   "text": "Mid-tier firms poach orphaned juniors at premium salaries, scrambling the professional labor pyramid.",
+   "sentiment": "positive",
+   "category": "economic",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698985-0"
+   ],
+   "timeFrame": "immediate",
+   "probability": "plausible",
+   "importance": "high"
+  },
+  {
+   "id": "c3-1796675702947-1",
+   "text": "Bar and CPA licensing boards face pressure to cut supervised-experience requirements for new professionals.",
+   "sentiment": "neutral",
+   "category": "legal",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698985-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbovt-40",
+     "kind": "link",
+     "title": "To Adopt AI at Scale, Employees Need to Trust Agents - Harvard Business Review",
+     "source": "research",
+     "addedAt": 1796675702969
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675702947-2",
+   "text": "Partner-track scarcity erodes mentorship culture, pushing elite graduates toward tech and in-house roles.",
+   "sentiment": "negative",
+   "category": "social",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698985-0"
+   ],
+   "timeFrame": "short-term",
+   "probability": "probable",
+   "importance": "critical",
+   "notes": [
+    {
+     "id": "note-cite-mxdqbovt-41",
+     "kind": "link",
+     "title": "2026 Work Trend Index report: Agents, human agency, and opportunity - Microsoft",
+     "source": "research",
+     "addedAt": 1796675702969,
+     "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization"
+    },
+    {
+     "id": "note-cite-mxdqbovt-42",
+     "kind": "link",
+     "title": "Working with AI - Anthropic",
+     "source": "research",
+     "addedAt": 1796675702969
+    }
+   ]
+  },
+  {
+   "id": "c3-1796675704820-0",
+   "text": "Fiscal strain pushes governments to means-test job guarantees, sparking legal challenges over age discrimination.",
+   "sentiment": "negative",
+   "category": "legal",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698985-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "high"
+  },
+  {
+   "id": "c3-1796675704820-1",
+   "text": "Subsidized entry-level roles crowd out private hiring, deepening graduate dependence on state programs.",
+   "sentiment": "negative",
+   "category": "economic",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698985-1"
+   ],
+   "timeFrame": "short-term",
+   "probability": "plausible",
+   "importance": "medium"
+  },
+  {
+   "id": "c3-1796675704820-2",
+   "text": "Guarantee programs become political battlegrounds, with youth movements demanding expansion and taxpayers resisting costs.",
+   "sentiment": "neutral",
+   "category": "political",
+   "order": 3,
+   "parentIds": [
+    "c2-1796675698985-1"
+   ],
+   "timeFrame": "immediate",
+   "probability": "probable",
+   "importance": "medium"
+  },
+  {
+   "id": "sol-c1-1796675696581-0-0",
+   "text": "Mandate that firms deploying AI agents reserve a fixed share of junior roles for supervised human apprentices to preserve the entry-level talent pipeline.",
+   "title": "Apprentice Quota Mandate",
+   "category": "political",
+   "sentiment": "neutral",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "plausible",
+   "importance": "critical",
+   "timeFrame": "short-term",
+   "nodeType": "action",
+   "effort": "high",
+   "stance": "prepare"
+  },
+  {
+   "id": "sol-c3-1796675702947-2-0",
+   "text": "Fund paid partner-track apprenticeships and cross-firm mentorship rotations to replace vanishing informal sponsorship pipelines.",
+   "title": "Mentorship Equity Exchange",
+   "category": "social",
+   "sentiment": "neutral",
+   "order": 4,
+   "parentIds": [
+    "c3-1796675702947-2"
+   ],
+   "probability": "plausible",
+   "importance": "high",
+   "timeFrame": "long-term",
+   "nodeType": "action",
+   "effort": "high",
+   "stance": "prepare"
+  },
+  {
+   "id": "sol-c1-1796675696581-1-0",
+   "text": "Build a neutral instrumentation layer that logs, audits and benchmarks every enterprise AI agent's actions across email, CRM and code.",
+   "title": "Agent Observability Exchange",
+   "category": "technological",
+   "sentiment": "neutral",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "probability": "plausible",
+   "importance": "critical",
+   "timeFrame": "short-term",
+   "nodeType": "action",
+   "effort": "high",
+   "stance": "prepare"
+  }
+ ]
+}

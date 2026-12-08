@@ -1,0 +1,200 @@
+{
+ "_meta": {
+  "recorded": true,
+  "sanitized": true,
+  "recordedAt": "2026-12-07",
+  "product": "Futurescaper, Balance coverage on the Asymmetric build",
+  "note": "The cards one Balance run added to the build in futurescaper-agents-build.json, three per dimension, in the product's Consequence shape. Environmental and Ethical are the thin dimensions on that build and are what the product ticks by default. Technological was ticked by hand in the recording and is kept for a visitor who ticks it.",
+  "thin": [
+   "environmental",
+   "ethical"
+  ]
+ },
+ "batches": [
+  {
+   "kind": "expand",
+   "dimension": "technological",
+   "parent": "c1-1796675696581-0",
+   "t": 0,
+   "ids": [
+    "manual-1796677793474-9",
+    "manual-1796677793474-10"
+   ]
+  },
+  {
+   "kind": "expand",
+   "dimension": "technological",
+   "parent": "c1-1796675696581-1",
+   "t": 982,
+   "ids": [
+    "manual-1796677794456-11"
+   ]
+  },
+  {
+   "kind": "expand",
+   "dimension": "environmental",
+   "parent": "c1-1796675696581-0",
+   "t": 2358,
+   "ids": [
+    "manual-1796677795832-12",
+    "manual-1796677795832-13"
+   ]
+  },
+  {
+   "kind": "expand",
+   "dimension": "environmental",
+   "parent": "c1-1796675696581-1",
+   "t": 4150,
+   "ids": [
+    "manual-1796677797624-14"
+   ]
+  },
+  {
+   "kind": "expand",
+   "dimension": "ethical",
+   "parent": "c1-1796675696581-0",
+   "t": 5501,
+   "ids": [
+    "manual-1796677798975-15",
+    "manual-1796677798975-16"
+   ]
+  },
+  {
+   "kind": "expand",
+   "dimension": "ethical",
+   "parent": "c1-1796675696581-1",
+   "t": 6616,
+   "ids": [
+    "manual-1796677800090-17"
+   ]
+  }
+ ],
+ "consequences": [
+  {
+   "id": "manual-1796677793474-9",
+   "text": "Agent platforms add credentialing APIs that certify 'supervised human' status, creating a new technical gatekeeping layer.",
+   "sentiment": "negative",
+   "category": "technological",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "plausible",
+   "importance": "medium",
+   "timeFrame": "short-term",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677793474-10",
+   "text": "Firms rebuild onboarding around synthetic junior-work simulators, since real entry-level tasks no longer exist to train on.",
+   "sentiment": "positive",
+   "category": "technological",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "probable",
+   "importance": "high",
+   "timeFrame": "immediate",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677794456-11",
+   "text": "Agent tool-calling traffic overwhelms legacy API rate limits, forcing enterprises to rebuild integration and middleware layers.",
+   "sentiment": "negative",
+   "category": "technological",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "probability": "probable",
+   "importance": "high",
+   "timeFrame": "immediate",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677795832-12",
+   "text": "Office occupancy falls as junior support staff vanish, cutting commuter emissions and building energy use.",
+   "sentiment": "positive",
+   "category": "environmental",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "plausible",
+   "importance": "medium",
+   "timeFrame": "short-term",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677795832-13",
+   "text": "Fewer junior staff means less office waste sorting and green-team volunteering, weakening corporate sustainability culture.",
+   "sentiment": "negative",
+   "category": "environmental",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "possible",
+   "importance": "low",
+   "timeFrame": "short-term",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677797624-14",
+   "text": "Agent-driven email, CRM and code workloads sharply raise enterprise data-center power demand, straining grid capacity.",
+   "sentiment": "negative",
+   "category": "environmental",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "probability": "probable",
+   "importance": "high",
+   "timeFrame": "short-term",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677798975-15",
+   "text": "Mass junior exclusion erodes the meritocratic promise of professional work, fueling youth distrust in elite institutions.",
+   "sentiment": "negative",
+   "category": "ethical",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "plausible",
+   "importance": "high",
+   "timeFrame": "short-term",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677798975-16",
+   "text": "Junior staff who survive become 'AI babysitters' with little skill-building, raising fairness and dignity concerns.",
+   "sentiment": "negative",
+   "category": "ethical",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-0"
+   ],
+   "probability": "probable",
+   "importance": "medium",
+   "timeFrame": "immediate",
+   "expandedAt": 1796677791927
+  },
+  {
+   "id": "manual-1796677800090-17",
+   "text": "Workers lose visibility into agent decisions, eroding moral agency and accountability at work.",
+   "sentiment": "negative",
+   "category": "ethical",
+   "order": 2,
+   "parentIds": [
+    "c1-1796675696581-1"
+   ],
+   "probability": "plausible",
+   "importance": "high",
+   "timeFrame": "short-term",
+   "expandedAt": 1796677791927
+  }
+ ]
+}
