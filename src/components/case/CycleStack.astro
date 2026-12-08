@@ -14,7 +14,10 @@
  *   and up to `maxScale` (default 1) when it is wider.
  * - `every` is the time on each variant in ms (default 2800). The first stack of a group sets it.
  * - `ratio` is the frame's shape (default "16 / 9"), capped at `maxH` px (default 240).
- * It runs only while on screen, and with reduced motion it stays on the first variant.
+ * It runs only while on screen. A click, Enter or Space on a stack shows the next variant in every
+ * stack of its group and restarts the timer. With reduced motion it stays on the first variant
+ * until clicked.
+ * The attribute is `data-stack`: `data-cycle` belongs to the PATCH background chips.
  * Styles: src/styles/case-study.css ("CycleStack").
  */
 interface Props {
@@ -32,8 +35,8 @@ interface Props {
 const { group, caption, labels = [], fit = 300, maxScale = 1, every = 2800, ratio = '16 / 9', maxH = 240, bg, class: extra } = Astro.props;
 ---
 
-<figure class="cs-fig cs-cycle-fig" data-cycle={group} data-every={every} data-labels={JSON.stringify(labels)}>
-  <div class:list={['cs-cycle', extra]} data-fit={fit} data-max={maxScale} style={`aspect-ratio: ${ratio}; max-height: ${maxH}px;${bg ? ` background: ${bg};` : ''}`}>
+<figure class="cs-fig cs-cycle-fig" data-stack={group} data-every={every} data-labels={JSON.stringify(labels)}>
+  <div class:list={['cs-cycle', extra]} data-verb="NEXT" role="button" tabindex="0" aria-label="Show the next example" data-fit={fit} data-max={maxScale} style={`aspect-ratio: ${ratio}; max-height: ${maxH}px;${bg ? ` background: ${bg};` : ''}`}>
     <slot />
   </div>
   {(caption || labels.length > 0) && (
@@ -46,38 +49,45 @@ const { group, caption, labels = [], fit = 300, maxScale = 1, every = 2800, rati
 
 <script is:inline data-astro-rerun>
 (() => {
-  const figs = [...document.querySelectorAll('[data-cycle]')].filter((f) => !f.dataset.booted);
+  // This script runs once for each stack on the page, as the parser reaches it, so a group's
+  // stacks arrive one at a time. The group's state lives on the document and each run joins it.
+  const figs = [...document.querySelectorAll('[data-stack]')].filter((f) => !f.dataset.booted);
   if (!figs.length) return;
-  figs.forEach((f) => { f.dataset.booted = '1'; });
-  // scale each stack's variants to its width
+  const root = document.documentElement;
+  if (!root.__csStacks || !root.__csStacks.doc || root.__csStacks.doc !== document.body) root.__csStacks = { doc: document.body, groups: {} };
+  const groups = root.__csStacks.groups;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fitOne = (st) => {
     const z = Math.min(parseFloat(st.dataset.max) || 1, st.clientWidth / (parseFloat(st.dataset.fit) || 300));
     if (z > 0) st.style.setProperty('--cs-z', z.toFixed(3));
   };
-  const stacks = figs.map((f) => f.querySelector('.cs-cycle'));
-  stacks.forEach(fitOne);
-  if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver((es) => es.forEach((e) => fitOne(e.target))); stacks.forEach((s) => ro.observe(s)); }
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const groups = {};
-  figs.forEach((f) => { (groups[f.dataset.cycle] = groups[f.dataset.cycle] || []).push(f); });
-  Object.values(groups).forEach((set) => {
-    const kids = set.map((f) => [...f.querySelector('.cs-cycle').children]);
-    const labels = set.map((f) => { try { return JSON.parse(f.dataset.labels || '[]'); } catch (e) { return []; } });
-    const n = Math.min(...kids.map((k) => k.length));
-    if (n < 2) return;
-    let i = 0, timer = null;
-    const show = (k) => set.forEach((f, fi) => {
-      f.querySelector('.cs-cycle').dataset.live = '1';
-      kids[fi].forEach((v, j) => { v.classList.toggle('on', j === k); if (j === k) v.removeAttribute('aria-hidden'); else v.setAttribute('aria-hidden', 'true'); });
-      const r = f.querySelector('[data-readout]'); if (r && labels[fi][k] != null) r.textContent = labels[fi][k];
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach((e) => fitOne(e.target))) : null;
+  figs.forEach((f) => {
+    f.dataset.booted = '1';
+    const st = f.querySelector('.cs-cycle');
+    fitOne(st); if (ro) ro.observe(st);
+    const g = groups[f.dataset.stack] = groups[f.dataset.stack] || { set: [], i: 0, timer: null, seen: false };
+    let labels = []; try { labels = JSON.parse(f.dataset.labels || '[]'); } catch (e) { /* no labels */ }
+    g.set.push({ fig: f, stack: st, kids: [...st.children], labels });
+    const count = () => Math.min(...g.set.map((m) => m.kids.length));
+    const show = () => g.set.forEach((m) => {
+      m.stack.dataset.live = '1';
+      m.kids.forEach((v, j) => { v.classList.toggle('on', j === g.i); if (j === g.i) v.removeAttribute('aria-hidden'); else v.setAttribute('aria-hidden', 'true'); });
+      const r = m.fig.querySelector('[data-readout]'); if (r && m.labels[g.i] != null) r.textContent = m.labels[g.i];
     });
-    show(0);
+    const step = () => { if (count() < 2) return; g.i = (g.i + 1) % count(); show(); };
     const run = (on) => {
-      clearInterval(timer); timer = null;
-      if (on) timer = setInterval(() => { i = (i + 1) % n; show(i); }, parseInt(set[0].dataset.every, 10) || 2800);
+      g.seen = on;
+      clearInterval(g.timer); g.timer = null;
+      if (on && !still && count() > 1) g.timer = setInterval(step, parseInt(g.set[0].fig.dataset.every, 10) || 2800);
     };
-    const host = set[0].closest('.op') || set[0];
-    if (window.Patch && Patch.onScreen) Patch.onScreen(host, run, '100px'); else run(true);
+    st.addEventListener('click', () => { step(); run(g.seen); });
+    st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); run(g.seen); } });
+    show();
+    if (g.set.length === 1) {
+      const host = f.closest('.op') || f;
+      if (window.Patch && Patch.onScreen) Patch.onScreen(host, run, '100px'); else run(true);
+    } else run(g.seen);
   });
 })();
 </script>
