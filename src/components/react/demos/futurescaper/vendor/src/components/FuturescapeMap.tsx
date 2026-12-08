@@ -84,7 +84,6 @@ import type { FuturescapeDataPayload } from '../api/persistence';
 import { ArrowLeft, AlertCircle, FileText, TrendingUp, TrendingDown, Loader2, X, Sparkles, Hammer, LayoutGrid, ChevronRight, ChevronDown, Eye, EyeOff, Cable, Unlink, ArrowRightLeft, CheckCircle2, Star, Maximize2, Minimize2 } from 'lucide-react';
 import { findRelevantSubjects, type RelevantSubject } from '../api/subjects';
 import { dropEmptyConsequences } from '../utils/consequenceHygiene';
-import { byUserAfterEdit, byUserOnCommit } from '../utils/authorship';
 import { computeMapSidebarStats, computeMapTldr, computeSourceUsage } from '../utils/mapSidebarStats';
 import { SourceUsagePanel } from './SourceUsagePanel';
 import { mergeGeneratedNotes, setCitationSources, type CitationSource } from '../utils/citations';
@@ -651,11 +650,7 @@ export function FuturescapeMap({ input, onBack, onApiError, importedData, manual
 
   const handleSaveEdit = useCallback((id: string, updates: Partial<Consequence>) => {
     setConsequences(prev =>
-      prev.map(c => {
-        if (c.id !== id) return c;
-        const byUser = byUserAfterEdit(c, updates.text);
-        return byUser ? { ...c, ...updates, byUser } : { ...c, ...updates };
-      })
+      prev.map(c => c.id === id ? { ...c, ...updates } : c)
     );
     setEditingNodeId(null);
     if (updates.text !== undefined && !updates.text.trim()) {
@@ -762,15 +757,7 @@ export function FuturescapeMap({ input, onBack, onApiError, importedData, manual
       return;
     }
     const expandTime = Date.now();
-    const draft = draftStates.get(id);
-    setConsequences(prev => prev.map(c => {
-      if (c.id !== id) return c;
-      const committed: Consequence = { ...c, ...updates, draft: false, expandedAt: expandTime };
-      const byUser = byUserOnCommit(draft, committed.text);
-      if (byUser) committed.byUser = byUser;
-      else delete committed.byUser;
-      return committed;
-    }));
+    setConsequences(prev => prev.map(c => c.id === id ? { ...c, ...updates, draft: false, expandedAt: expandTime } : c));
     clearDraftEntries([id]);
     setActiveNodeId(id);
     setLastExpansionTime(expandTime);
@@ -782,7 +769,7 @@ export function FuturescapeMap({ input, onBack, onApiError, importedData, manual
         setConsequences(prev => prev.map(c => c.id === id ? { ...c, category: cat } : c));
       }).catch(() => {});
     }
-  }, [clearDraftEntries, draftStates]);
+  }, [clearDraftEntries]);
 
   const handleGenerateDraft = useCallback(async (nodeId: string) => {
     const node = consequenceMap.get(nodeId);
@@ -852,7 +839,7 @@ export function FuturescapeMap({ input, onBack, onApiError, importedData, manual
         setDraftStates(prev => {
           if (!prev.has(nodeId)) return prev;
           const next = new Map(prev);
-          next.set(nodeId, { ...prev.get(nodeId)!, mode: 'edit', generated: true, generatedText: f.text, sentimentMismatch: mismatch });
+          next.set(nodeId, { ...prev.get(nodeId)!, mode: 'edit', generated: true, sentimentMismatch: mismatch });
           return next;
         });
       }

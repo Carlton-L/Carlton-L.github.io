@@ -80,9 +80,6 @@ export const NOTE_LIMITS = {
   comment: 500,
 } as const;
 
-/** 'written': the user wrote the card's text. 'edited': the user changed text the AI wrote. */
-export type ByUser = 'written' | 'edited';
-
 export interface Consequence {
   id: string;
   text: string;
@@ -100,8 +97,6 @@ export interface Consequence {
   importance?: Importance;
   /** True when the user added the node by hand. */
   isManual?: boolean;
-  /** Who wrote the text when a person did. Absent means the AI wrote it, or the map predates this field. */
-  byUser?: ByUser;
   /** Epoch milliseconds when an expansion added the node. */
   expandedAt?: number;
   /** Absent means 'consequence'. */

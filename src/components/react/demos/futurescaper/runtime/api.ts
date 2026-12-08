@@ -1,6 +1,8 @@
 // The demo document's network. Every request the product makes to its own backend is answered
 // here, so nothing leaves the page. The product's client modules are untouched: they still call
 // fetch and read the same JSON.
+import { actionsFor, balanceFor, childrenOf, firstOrder } from './recording';
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -28,21 +30,65 @@ type Handler = (request: Request) => Response | Promise<Response>;
 
 // The backend runs slow work as a job: the POST answers at once with an address, and the result
 // arrives on that address as server-sent events. The product reads it with EventSource.
-type Job = { result: unknown; delay: number };
+type Job = { result: unknown; delay: number; last?: boolean };
 const jobs = new Map<string, Job>();
 let jobCount = 0;
 const JOB_EVENTS = /^\/api\/futurescape\/demo-jobs\/([^/]+)\/events$/;
 
 /** Answers a job request the way the backend does. The result is delivered `delay` ms after the product subscribes. */
-export function acceptJob(result: unknown, delay = 0): Response {
+export function acceptJob(result: unknown, delay = 0, last = false): Response {
   const id = `demo-${++jobCount}`;
-  jobs.set(id, { result, delay });
+  jobs.set(id, { result, delay, last });
   return json({ job_id: id, sse_url: `/api/futurescape/demo-jobs/${id}/events` });
 }
+
+// The build ends with its action calls. When the last of them has been answered and the cards have
+// had a moment to land, anyone waiting on `onBuildDone` is told, once.
+let openActionCalls = 0;
+let buildDone: (() => void) | null = null;
+let doneTimer: ReturnType<typeof setTimeout> | undefined;
+function noteBuildCall(change: 1 | -1) {
+  openActionCalls += change;
+  clearTimeout(doneTimer);
+  if (openActionCalls === 0 && buildDone) {
+    doneTimer = setTimeout(() => {
+      const tell = buildDone;
+      buildDone = null;
+      tell?.();
+    }, 1500);
+  }
+}
+/** Calls `fn` once, after the recorded build has delivered its last card. */
+export function onBuildDone(fn: () => void) {
+  buildDone = fn;
+}
+
+// 600, 800, 1000 ms in turn. Calls in one batch of three land one after another, as they did live.
+let calls = 0;
+const pause = () => 600 + (calls++ % 3) * 200;
 
 const routes: Array<[method: string, path: RegExp, handler: Handler]> = [
   ['GET', /^\/api\/auth\/me$/, () => json({ user: null })],
   ['GET', /^\/api\/futurescape\/usage$/, () => json(USAGE)],
+  // The build and Balance. One call is one recorded batch; the pause stands in for the model's
+  // time, so the whole build takes about as long as the recording did (8 seconds).
+  ['POST', /^\/api\/futurescape\/generate$/, async (request) => {
+    const body = await request.json();
+    return acceptJob(firstOrder(body.count), pause());
+  }],
+  ['POST', /^\/api\/futurescape\/expand$/, async (request) => {
+    const body = await request.json();
+    const dimension = Array.isArray(body.dimensions) ? body.dimensions[0] : undefined;
+    const result = dimension
+      ? balanceFor(body.parent.id, dimension, body.count ?? 3)
+      : childrenOf(body.parent.id, body.count ?? 3);
+    return acceptJob(result, pause());
+  }],
+  ['POST', /^\/api\/futurescape\/ideas$/, async (request) => {
+    const body = await request.json();
+    noteBuildCall(1);
+    return acceptJob(actionsFor(body.target.id, body.count ?? 1), pause(), true);
+  }],
   // No catalog in the demo (shims/subjects.ts), so no related subjects.
   ['POST', /^\/api\/futurescape\/classify-subjects$/, () => acceptJob({ subjects: [] })],
 ];
@@ -80,6 +126,9 @@ class JobEvents extends EventTarget {
       const event = new MessageEvent('message', { data });
       this.onmessage?.(event);
       this.dispatchEvent(event);
+      if (job.last) {
+        noteBuildCall(-1);
+      }
     }, job?.delay ?? 0);
   }
 

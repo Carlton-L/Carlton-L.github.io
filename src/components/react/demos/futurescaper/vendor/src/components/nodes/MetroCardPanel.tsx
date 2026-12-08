@@ -1,5 +1,5 @@
 import React from 'react';
-import { SignalLow, SignalMedium, SignalHigh, Signal, Sparkles } from 'lucide-react';
+import { SignalLow, SignalMedium, SignalHigh, Signal } from 'lucide-react';
 import {
   type Consequence,
   type Importance,
@@ -11,7 +11,6 @@ import { SteepIcon } from '../SteepIcon';
 import { getSteepTextColor, getImportanceStyle, getSentimentVivid } from '../../theme/helpers';
 import { Tooltip } from '../ui/Tooltip';
 import { SENTIMENT_GLYPH_PATHS } from './sentimentGlyph';
-import { isAiWritten } from '../../utils/authorship';
 
 // design: DR-20261128-data-palette
 export const SENTIMENT_LABELS: Record<string, string> = {
@@ -85,15 +84,6 @@ export function MetroCardPanel({ consequence: c }: { consequence: Consequence })
       <div className="fa-head" style={{ color: headColor }}>
         <SteepIcon category={c.category} size={13} />
         <span className="fa-head-label">{STEEP_LABELS[c.category]}</span>
-        {/* design: DR-20261130-ai-cards-marked */}
-        {isAiWritten(c) && (
-          <Tooltip content="Written by AI. The mark goes once you edit the card.">
-            <span className="fa-ai">
-              <Sparkles style={{ width: 10, height: 10 }} aria-hidden />
-              AI
-            </span>
-          </Tooltip>
-        )}
       </div>
 
       <div className="metro-body">

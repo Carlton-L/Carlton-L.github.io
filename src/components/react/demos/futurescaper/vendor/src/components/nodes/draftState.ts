@@ -10,8 +10,6 @@ export interface DraftState {
   params: GenerationParams;
   /** True once a generation has produced content. */
   generated?: boolean;
-  /** Text of the last generation, to tell an edited draft from one saved as generated. */
-  generatedText?: string;
   /** Set when a pinned sentiment couldn't be met after the auto-retry. */
   sentimentMismatch?: Sentiment | null;
   /** AI detail level for this draft's generation. Unset means the map's default. */

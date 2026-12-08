@@ -163,10 +163,6 @@ function parseConsequence(raw: unknown, idx: number): Consequence | string {
     if (typeof raw.isManual !== 'boolean') return `consequences[${idx}].isManual must be a boolean`;
     out.isManual = raw.isManual;
   }
-  if (raw.byUser !== undefined) {
-    if (raw.byUser !== 'written' && raw.byUser !== 'edited') return `consequences[${idx}].byUser is invalid`;
-    out.byUser = raw.byUser;
-  }
   if (raw.pinned !== undefined) {
     if (typeof raw.pinned !== 'boolean') return `consequences[${idx}].pinned must be a boolean`;
     out.pinned = raw.pinned;

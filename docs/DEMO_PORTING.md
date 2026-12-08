@@ -158,6 +158,7 @@ By styling system:
   button. The network is not a module seam: `fetch` and `EventSource` are answered in the page.
 - **Where it runs:** its own document, `/demos/futurescaper/`, the only page that loads Chakra,
   Emotion and lucide.
-- **Data:** one recorded build and one recorded Balance run, in the product's own shape.
+- **Data:** one recorded build and one recorded Balance run, in the product's own shape, answered
+  call by call so the product's own build code makes the map.
 - **Label:** LIVE.
-- **Result:** 86 vendored files, 6 seams, zero edits. Detail: `demos/futurescaper/PORT.md`.
+- **Result:** 85 vendored files, 6 seams, zero edits. Detail: `demos/futurescaper/PORT.md`.

@@ -50,11 +50,20 @@ seam a longer path here.
   call `fetch` and open an `EventSource` as they do in production. The backend's job protocol is
   kept: a POST is accepted with a job address, and the result arrives there as one event. Signed
   out for `/api/auth/me`, a fixed allowance for `/api/futurescape/usage`, an empty list for
-  related subjects. Any other endpoint answers 503, which the product already handles.
+  related subjects.
+- `runtime/recording.ts` answers the build and Balance from the recorded run, call by call:
+  `/generate` gets the first-order cards, `/expand` the recorded children of the parent it names,
+  `/ideas` the recorded action for its target. The product's own build code decides which calls
+  to make and where each card goes. A Balance call for a dimension the recording did not balance
+  gets an empty list, so nothing is added for it. Each answer waits 0.6 to 1 second, which makes
+  the build take about 8 seconds, as the recording did.
+- An endpoint the demo doesn't answer (the report, for now) gets a 503, which the product shows
+  as an error.
 - `runtime/FrameEntry.tsx` mirrors the product's `main.tsx` and `App.tsx`: the same providers in
   the same order around `FuturescapeMap`. It attaches the product's `index.css` as shipped, minus
   three font rules: the Google Fonts import (the site hosts JetBrains Mono itself, one weight) and
-  two `@font-face` rules for a face nothing on the map page uses.
+  two `@font-face` rules for a face nothing on the map page uses. When the build ends it presses
+  the product's own "fit view" control once, so the window shows the whole map.
 
 ## Data
 
@@ -66,7 +75,7 @@ picker lets a visitor tick that dimension.
 
 ## Size
 
-Measured from the built demo document, gzipped: 286 KB of script with React 19, about 228 KB
+Measured from the built demo document, gzipped: 288 KB of script with React 19, about 230 KB
 without, and 2.5 KB of CSS.
 
 ## Updating
@@ -79,8 +88,9 @@ Rewrites `vendor/` from the product's current source and prints what changed. Th
 `/demos/futurescaper/`. A file the product imports only for its types is not found by the sync:
 list it under `include` in `port.json` (today: `components/nodes/draftState.ts`).
 
-Source: the `futurescaper` repo, `frontend/`, synced 2026-12-08 at `830c8c5`. 86 files, 6 seams,
-zero edits.
+Source: the `futurescaper` repo, `frontend/`, synced 2026-12-08 at `cf37136`, the commit before
+the "AI" mark on cards, which is being rolled back. 85 files, 6 seams, zero edits. Sync from a
+checkout of the commit you want.
 
 ## Label
 
