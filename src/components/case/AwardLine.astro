@@ -1,0 +1,23 @@
+---
+/**
+ * AwardLine: one award as a line inside a DATA card, under the card's own content. A small whole
+ * seal, then when and what, and the name. For a case study whose project won something; the full
+ * list is the about page's AwardBands.
+ *
+ *   <AwardLine award={awards.find((a) => a.project === 'carlton-dev')} />
+ *
+ * Styles: src/styles/case-study.css ("AwardLine").
+ */
+import AwardSeal from '../AwardSeal.astro';
+interface Award { short: string; name: string; by: string; date: string; seal: string }
+interface Props { award: Award }
+const { award } = Astro.props;
+---
+
+<div class="cs-award">
+  <span class="cs-award-seal"><AwardSeal name={award.seal} /></span>
+  <span class="cs-award-txt">
+    <span class="cs-award-kick">{award.short} · {award.date.toUpperCase()}</span>
+    <span class="cs-award-name">{award.name}</span>
+  </span>
+</div>

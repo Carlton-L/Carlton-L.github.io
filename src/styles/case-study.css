@@ -151,3 +151,11 @@ body.perform .cs-side .oname { min-width: 0; overflow: hidden; text-overflow: el
 .cs-cycle-fig figcaption span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-cycle-fig [data-readout] { color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .cs-cycle > * { transition: none; } }
+
+/* AwardLine: one award inside a DATA card, under a hairline. */
+.cs-award { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.cs-award-seal { flex: none; width: 44px; height: 44px; color: var(--text); }
+.cs-award-seal svg { display: block; width: 100%; height: 100%; }
+.cs-award-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cs-award-kick { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--op-data-fg); }
+.cs-award-name { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 12.5px; line-height: 1.08; color: var(--text); text-wrap: balance; }

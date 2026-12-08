@@ -1,0 +1,16 @@
+---
+/**
+ * AwardSeal: an award's own mark, inline, drawn in the current text colour. The SVG files are in
+ * src/assets/awards/, named by the award's `seal` in content.js. Nothing loads from the awarding
+ * site. Decorative: the award's name is always written beside it.
+ *
+ *   <AwardSeal name="orpetron-owda" />
+ */
+interface Props { name: string }
+const { name } = Astro.props;
+const files = import.meta.glob('../assets/awards/*.svg', { query: '?raw', import: 'default', eager: true });
+const svg = files[`../assets/awards/${name}.svg`] as string | undefined;
+if (!svg) throw new Error(`AwardSeal: no src/assets/awards/${name}.svg`);
+---
+
+<Fragment set:html={svg} />

@@ -18,11 +18,13 @@ import CaseTitle from '../../components/case/CaseTitle.astro';
 import SourceButton from '../../components/SourceButton.astro';
 import CodeExcerpt from '../../components/case/CodeExcerpt.astro';
 import PatchField from '../../components/PatchField.astro';
-import { projects, nextCase } from '../../data/content.js';
+import AwardLine from '../../components/case/AwardLine.astro';
+import { projects, nextCase, awards } from '../../data/content.js';
 import { getCreativeWorkJsonLd, getBreadcrumbJsonLd } from '../../lib/seo.js';
 
 const project = projects.find((p) => p.slug === 'carlton-dev');
 const next = nextCase('carlton-dev');
+const award = awards.find((a) => a.project === 'carlton-dev');
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -100,6 +102,7 @@ const layout = {
         <span>FRONTEND</span><div class="bar"><i style="width:100%"></i></div>
         <span class="cd-meternote">SOLO. {project.facts.stack.toUpperCase()}. STATIC OUTPUT, DEPLOYED TO GITHUB PAGES.</span>
       </div>
+      {award && <AwardLine award={award} />}
     </Operator>
 
     <Operator id="cdView" name="carlton_dev_view · you_are_here" type="view" area="view" maxw={640}>

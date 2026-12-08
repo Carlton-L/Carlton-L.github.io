@@ -857,6 +857,23 @@ export const contactLinks = [
 // ============================================
 // About Page Content
 // ============================================
+// Awards, most notable first: the about page lists them in this order (AwardBands).
+// `seal` names the SVG in src/assets/awards/. `round: false` marks a badge that is not a round
+// seal, which is shown whole. `project` is the case study that shows it (AwardLine).
+// Facts only: the name as the awarding site writes it, and the month it was given.
+export const awards = [
+  {
+    short: 'OWDA',
+    name: 'Orpetron Web Design Appreciation',
+    by: 'Orpetron',
+    what: 'carlton.dev',
+    date: 'Dec 2026',
+    seal: 'orpetron-owda',
+    round: true,
+    project: 'carlton-dev',
+  },
+];
+
 export const aboutContent = {
   intro:
     'Designer who deploys. Engineer who dreams. I build what I design.',

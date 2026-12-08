@@ -1,14 +1,15 @@
 ---
 /**
  * About — a small network.
- * bio_txt → experience_data → skills_data, wired left to right.
- * PERFORM stacks them in reading order (DOM order below).
+ * bio_txt → experience_data → skills_data, wired left to right. recognition_data sits under the
+ * bio. PERFORM stacks them in reading order (DOM order below), recognition last.
  */
 import Base from '../layouts/Base.astro';
 import Operator from '../components/Operator.astro';
 import PatchField from '../components/PatchField.astro';
 import TagList from '../components/case/TagList.astro';
-import { aboutContent } from '../data/content.js';
+import AwardBands from '../components/AwardBands.astro';
+import { aboutContent, awards } from '../data/content.js';
 import { getPersonJsonLd, getBreadcrumbJsonLd } from '../lib/seo.js';
 
 const jsonLd = {
@@ -27,6 +28,7 @@ const links: [string, string][] = [
   ['abXp', 'abEdu'],
   ['abEdu', 'abSkills'],
   ['abBio', 'abSkills'],
+  ['abBio', 'abRec'],
 ];
 
 // Flex layout: the page is a column of rows. Words: flexLayout in src/lib/patch-field.js.
@@ -36,7 +38,7 @@ const layout = {
   padTop: 48,
   gap: 2,
   rows: [
-    { row: ['bio:5', { col: ['xp:4', 'edu:4', 'skills:4'], gap: 1 }], justify: 'between', inset: [0, 1] },
+    { row: [{ col: ['bio:5', 'rec:5'], gap: 1 }, { col: ['xp:4', 'edu:4', 'skills:4'], gap: 1 }], justify: 'between', inset: [0, 1] },
   ],
 };
 ---
@@ -87,6 +89,10 @@ const layout = {
     <Operator id="abSkills" name="skills_data" type="data" area="skills" ports="in">
       <TagList tags={aboutContent.skills} />
     </Operator>
+
+    <Operator id="abRec" name="recognition_data" type="data" area="rec" ports="in">
+      <AwardBands awards={awards} />
+    </Operator>
   </PatchField>
 </Base>
 
@@ -132,5 +138,8 @@ const layout = {
   .ab-role { font-weight: 500; }
   .ab-dates { font-family: var(--font-mono); font-size: 10.5px; white-space: nowrap; text-align: right; }
   .dim { color: var(--text-dim); font-size: 11.5px; }
+
+  /* the award bands run edge to edge and cut their seals at the card's edge */
+  :global(.op[id="abRec"] .obody) { padding: 0; overflow: hidden; border-radius: 0 0 var(--radius-md) var(--radius-md); }
 
 </style>

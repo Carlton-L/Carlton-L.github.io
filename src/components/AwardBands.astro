@@ -1,0 +1,72 @@
+---
+/**
+ * AwardBands: the about page's list of awards. Every award gets the same band: when and what, the
+ * name as a heading, who gave it, and its seal large at the right, cut by the band's edge.
+ * A mark that is not round (`round: false` in content.js) is shown whole.
+ * Bands run edge to edge, so the operator's body drops its padding (see about.astro).
+ * Accepted from docs/prototypes/recognition-card.html (rev 4, "B bands", still).
+ *
+ *   <AwardBands awards={awards} />
+ */
+import AwardSeal from './AwardSeal.astro';
+interface Award { short: string; name: string; by: string; what?: string; date: string; seal: string; round?: boolean }
+interface Props { awards: Award[] }
+const { awards } = Astro.props;
+---
+
+<ul class="aw-bands">
+  {awards.map((a) => (
+    <li class="aw-band">
+      <span class="aw-kick">{a.short} · {a.date.toUpperCase()}</span>
+      <span class="aw-name">{a.name}</span>
+      <span class="aw-by">{a.by}{a.what ? ` · ${a.what}` : ''}</span>
+      <span class:list={['aw-seal', a.round === false && 'whole']}><AwardSeal name={a.seal} /></span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .aw-bands { list-style: none; margin: 0; padding: 0; }
+  .aw-band {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-height: 86px;
+    padding: 10px 170px 10px 14px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--border-color);
+  }
+  .aw-band:first-child { border-top: 0; }
+  .aw-kick { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--op-data-fg); }
+  .aw-name {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 16px;
+    line-height: 1.04;
+    letter-spacing: 0.005em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+  .aw-by { color: var(--text-dim); font-size: 11.5px; }
+  .aw-seal {
+    position: absolute;
+    right: -34px;
+    top: 50%;
+    width: 176px;
+    height: 176px;
+    transform: translateY(-50%) rotate(-12deg);
+    color: var(--text);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .aw-seal.whole { right: 16px; width: 84px; height: 84px; transform: translateY(-50%); }
+  .aw-seal :global(svg) { display: block; width: 100%; height: 100%; }
+  @media (max-width: 420px) {
+    .aw-band { padding-right: 132px; }
+    .aw-seal { right: -52px; }
+  }
+</style>
