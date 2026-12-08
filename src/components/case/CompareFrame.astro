@@ -1,0 +1,57 @@
+---
+/**
+ * CompareFrame: a CompareSlider with a strip above it and a strip below it, flush inside a VIEW.
+ * The top strip says what is being compared and how honest it is (RECREATION, SCREENSHOT). The
+ * bottom strip names the two sides, with the drag hint between them.
+ *
+ *   <CompareFrame
+ *     label="Before and after on the same run: drag the line, or use the arrow keys"
+ *     title="THE FIRST WORKFLOW VIEW · MADE-UP RUN" titleShort="FIRST WORKFLOW VIEW"
+ *     tag="RECREATION" tagMore=" · MADE-UP NAMES"
+ *     before="BEFORE" beforeMore=" · EVERY STEP AT ONCE"
+ *     after="AFTER" afterMore=" · FIVE WORKSTREAMS FIRST"
+ *   >
+ *     <canvas slot="before" … />
+ *     <canvas slot="after" … />
+ *   </CompareFrame>
+ *
+ * `titleShort` replaces the title on phones (below 560px); the `…More` parts are dropped there.
+ * `bg` is the colour behind the two layers. `label`, `start` and `sides` go to CompareSlider.
+ * Styles: src/styles/case-study.css ("CompareFrame").
+ */
+import CompareSlider from './CompareSlider.astro';
+
+interface Props {
+  label: string;
+  title: string;
+  titleShort?: string;
+  tag?: string;
+  tagMore?: string;
+  before?: string;
+  beforeMore?: string;
+  after?: string;
+  afterMore?: string;
+  start?: number;
+  sides?: [string, string];
+  bg?: string;
+}
+const { label, title, titleShort, tag, tagMore, before = 'BEFORE', beforeMore, after = 'AFTER', afterMore, start, sides, bg } = Astro.props;
+---
+
+<div class="cs-cmpf">
+  <div class="cs-cmpf-strip">
+    <span>{titleShort ? <Fragment><span class="cs-long">{title}</span><span class="cs-short">{titleShort}</span></Fragment> : title}</span>
+    {tag && <span class="cs-cmpf-tag">{tag}{tagMore && <span class="cs-long">{tagMore}</span>}</span>}
+  </div>
+  <div class="cs-cmpf-body" style={bg ? `background: ${bg}` : undefined}>
+    <CompareSlider label={label} start={start} sides={sides}>
+      <slot name="before" slot="before" />
+      <slot name="after" slot="after" />
+    </CompareSlider>
+  </div>
+  <div class="cs-cmpf-foot">
+    <span>{before}{beforeMore && <span class="cs-long">{beforeMore}</span>}</span>
+    <span class="cs-cmpf-hint">⇆ DRAG</span>
+    <span>{after}{afterMore && <span class="cs-long">{afterMore}</span>}</span>
+  </div>
+</div>

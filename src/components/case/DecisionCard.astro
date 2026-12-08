@@ -17,17 +17,19 @@ interface Props {
   num: number;
   /** Operator name after "decision_0N · ". */
   slug: string;
+  /** The word before the number in the operator name. Default "decision"; "reading" gives reading_01. */
+  kind?: string;
   title: string;
   nudge?: string;
   maxw?: number;
   /** Optional trust-triangle tag: the corner this decision serves. */
   corner?: 'observability' | 'traceability' | 'steerability';
 }
-const { id, area, num, slug, title, nudge, maxw, corner } = Astro.props;
+const { id, area, num, slug, kind = 'decision', title, nudge, maxw, corner } = Astro.props;
 const n = String(num).padStart(2, '0');
 ---
 
-<Operator id={id} name={`decision_${n} · ${slug}`} type="txt" area={area} nudge={nudge} maxw={maxw}>
+<Operator id={id} name={`${kind}_${n} · ${slug}`} type="txt" area={area} nudge={nudge} maxw={maxw}>
   <div class="cs-dec">
     <span class="cs-dnum" aria-hidden="true">{n}</span>
     {corner && (

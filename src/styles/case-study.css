@@ -96,3 +96,57 @@ body.perform .cs-break-num { font-size: 30px; }
 
 /* SectionHead: a process card's heading (meta and sub lines are CaseTitle's) */
 .csh { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(18px, 2vw, 26px); line-height: 0.98; margin-bottom: 8px; }
+
+/* SectionHead with a number: the DecisionCard numeral beside a section heading */
+.cs-numhead { padding-top: 0; }
+.cs-numhead .csh { padding-right: 64px; }
+.cs-numhead .cs-dnum { top: -2px; }
+
+/* Figure, FigurePair */
+.cs-fig { margin: 0; }
+.cs-fig > img, .cs-fig > svg { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: 3px; background: #0a0a0b; }
+.cs-fig figcaption {
+  display: flex; justify-content: space-between; gap: 10px; margin-top: 6px;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--text-dim);
+}
+.cs-fig figcaption a { color: var(--signal); text-decoration: none; }
+.cs-fig figcaption a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cs-figpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.cs-figpair.spaced { margin-top: 12px; }
+
+/* DataList */
+.cs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-family: var(--font-mono); font-size: 10px; line-height: 1.55; }
+.cs-list li { display: grid; gap: 2px; }
+.cs-list b { color: var(--data, #56b4e9); font-weight: 500; letter-spacing: 0.02em; }
+.cs-list span { color: var(--text-muted); }
+.cs-list.rules li { grid-template-columns: 10px 1fr; }
+.cs-list.rules li::before { content: '▸'; color: var(--signal-dim); }
+.cs-list.rules span { color: var(--text); }
+.cs-list.files b { color: var(--text); overflow-wrap: anywhere; }
+
+/* CompareFrame: the strips above and below a CompareSlider, flush inside a VIEW */
+.cs-cmpf { margin: -12px -14px; background: #111111; }
+.cs-cmpf-strip, .cs-cmpf-foot { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; color: #9ca3ab; }
+.cs-cmpf-strip { border-bottom: 1px solid #2a2a2a; }
+.cs-cmpf-foot { border-top: 1px solid #2a2a2a; color: #7d858c; }
+.cs-cmpf-tag { color: #7d858c; }
+.cs-cmpf-hint { color: var(--signal); }
+.cs-short { display: none; }
+@media (max-width: 560px) { .cs-long { display: none; } .cs-short { display: inline; } }
+
+/* SideBySide: nothing in PATCH, two columns in READ */
+.cs-side { display: contents; }
+body.perform .cs-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; max-width: 860px; margin: 0 auto 40px; }
+body.perform .cs-side > .op { margin: 0; max-width: none; }
+body.perform .cs-side .ohead { gap: 8px; }
+body.perform .cs-side .oname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) { body.perform .cs-side .otyp { display: none; } }
+
+/* CycleStack: variants in one cell, one visible at a time */
+.cs-cycle { display: grid; place-items: center; width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 3px; overflow: hidden; }
+.cs-cycle > * { grid-area: 1 / 1; opacity: 0; transition: opacity 0.45s ease; pointer-events: none; zoom: var(--cs-z, 1); }
+.cs-cycle:not([data-live]) > :first-child, .cs-cycle > .on { opacity: 1; }
+.cs-cycle-fig figcaption { display: grid; gap: 2px; }
+.cs-cycle-fig figcaption span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-cycle-fig [data-readout] { color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .cs-cycle > * { transition: none; } }

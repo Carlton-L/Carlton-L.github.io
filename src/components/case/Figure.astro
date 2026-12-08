@@ -1,0 +1,40 @@
+---
+/**
+ * Figure: a picture, drawing or screenshot with a mono caption under it. The caption's parts sit
+ * at either end. Any content works in the slot (an img, an inline svg, a CycleStack).
+ *
+ *   <Figure caption="FIRST PASS · THE CHECK AS A LIST OF STEPS">
+ *     <img src="/images/projects/domainclaim/first-pass.webp" alt="…" width="1200" height="1024" />
+ *   </Figure>
+ *
+ *   <Figure caption="PICKED">
+ *     <img … />
+ *     <a slot="caption" href="…" target="_blank" rel="noopener">OPEN THE PROTOTYPE ↗</a>
+ *   </Figure>
+ *
+ * `caption` is the left part and `note` the right part. The `caption` slot adds richer parts
+ * (links are green). A credit that names a licence goes here, with its links. Any other
+ * attribute (`hidden`, `data-…`) is passed to the <figure>. Two figures next to each other
+ * inside one card: FigurePair.
+ * Styles: src/styles/case-study.css ("Figure").
+ */
+interface Props {
+  caption?: string;
+  note?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { caption, note, class: extra, ...rest } = Astro.props;
+const hasCaption = caption || note || Astro.slots.has('caption');
+---
+
+<figure class:list={['cs-fig', extra]} {...rest}>
+  <slot />
+  {hasCaption && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {note && <span>{note}</span>}
+      <slot name="caption" />
+    </figcaption>
+  )}
+</figure>

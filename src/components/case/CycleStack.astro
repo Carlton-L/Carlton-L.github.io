@@ -1,0 +1,83 @@
+---
+/**
+ * CycleStack: a few variants of one thing, shown one at a time in the same place. Every direct
+ * child of the slot is a variant. They sit in one grid cell, so the stack is always the size of
+ * its frame and nothing around it moves. Stacks with the same `group` step together, which is
+ * how a before and an after show the same example at the same moment (pair them with SideBySide).
+ *
+ *   <CycleStack group="cards" caption="BEFORE · RECONSTRUCTED" labels={cards.map(readout)} fit={300} bg="#f8fafc">
+ *     {cards.map((c) => <OldCard c={c} />)}
+ *   </CycleStack>
+ *
+ * - `caption` is the fixed first line under the stack; `labels` has one second line per variant.
+ * - `fit` is the width the variants were drawn at. The stack scales them down to its own width,
+ *   and up to `maxScale` (default 1) when it is wider.
+ * - `every` is the time on each variant in ms (default 2800). The first stack of a group sets it.
+ * - `ratio` is the frame's shape (default "16 / 9"), capped at `maxH` px (default 240).
+ * It runs only while on screen, and with reduced motion it stays on the first variant.
+ * Styles: src/styles/case-study.css ("CycleStack").
+ */
+interface Props {
+  group: string;
+  caption?: string;
+  labels?: string[];
+  fit?: number;
+  maxScale?: number;
+  every?: number;
+  ratio?: string;
+  maxH?: number;
+  bg?: string;
+  class?: string;
+}
+const { group, caption, labels = [], fit = 300, maxScale = 1, every = 2800, ratio = '16 / 9', maxH = 240, bg, class: extra } = Astro.props;
+---
+
+<figure class="cs-fig cs-cycle-fig" data-cycle={group} data-every={every} data-labels={JSON.stringify(labels)}>
+  <div class:list={['cs-cycle', extra]} data-fit={fit} data-max={maxScale} style={`aspect-ratio: ${ratio}; max-height: ${maxH}px;${bg ? ` background: ${bg};` : ''}`}>
+    <slot />
+  </div>
+  {(caption || labels.length > 0) && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {labels.length > 0 && <span data-readout>{labels[0]}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<script is:inline data-astro-rerun>
+(() => {
+  const figs = [...document.querySelectorAll('[data-cycle]')].filter((f) => !f.dataset.booted);
+  if (!figs.length) return;
+  figs.forEach((f) => { f.dataset.booted = '1'; });
+  // scale each stack's variants to its width
+  const fitOne = (st) => {
+    const z = Math.min(parseFloat(st.dataset.max) || 1, st.clientWidth / (parseFloat(st.dataset.fit) || 300));
+    if (z > 0) st.style.setProperty('--cs-z', z.toFixed(3));
+  };
+  const stacks = figs.map((f) => f.querySelector('.cs-cycle'));
+  stacks.forEach(fitOne);
+  if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver((es) => es.forEach((e) => fitOne(e.target))); stacks.forEach((s) => ro.observe(s)); }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const groups = {};
+  figs.forEach((f) => { (groups[f.dataset.cycle] = groups[f.dataset.cycle] || []).push(f); });
+  Object.values(groups).forEach((set) => {
+    const kids = set.map((f) => [...f.querySelector('.cs-cycle').children]);
+    const labels = set.map((f) => { try { return JSON.parse(f.dataset.labels || '[]'); } catch (e) { return []; } });
+    const n = Math.min(...kids.map((k) => k.length));
+    if (n < 2) return;
+    let i = 0, timer = null;
+    const show = (k) => set.forEach((f, fi) => {
+      f.querySelector('.cs-cycle').dataset.live = '1';
+      kids[fi].forEach((v, j) => { v.classList.toggle('on', j === k); if (j === k) v.removeAttribute('aria-hidden'); else v.setAttribute('aria-hidden', 'true'); });
+      const r = f.querySelector('[data-readout]'); if (r && labels[fi][k] != null) r.textContent = labels[fi][k];
+    });
+    show(0);
+    const run = (on) => {
+      clearInterval(timer); timer = null;
+      if (on) timer = setInterval(() => { i = (i + 1) % n; show(i); }, parseInt(set[0].dataset.every, 10) || 2800);
+    };
+    const host = set[0].closest('.op') || set[0];
+    if (window.Patch && Patch.onScreen) Patch.onScreen(host, run, '100px'); else run(true);
+  });
+})();
+</script>

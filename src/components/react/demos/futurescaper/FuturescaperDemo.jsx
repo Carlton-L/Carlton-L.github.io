@@ -724,3 +724,6 @@ export default function FuturescaperDemo() {
     </DemoFrame>
   );
 }
+
+// Shared with CardSpecimen.jsx (the case study's before/after card pair).
+export { CAT, SENT_COLOR, CAT_ICON, SENT_MARK, SIGNAL, TRIANGLE, Svg, cap, impLabel };
