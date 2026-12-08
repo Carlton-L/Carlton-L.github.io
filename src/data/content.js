@@ -261,35 +261,124 @@ export const projects = [
       {
         heading: 'What it is',
         body: [
-          'Futurescaper is a futures-exploration tool. You give it a scenario, a driver, a "what if", and it maps the consequences outward: first-order effects, then the second- and third-order ripples those set off. The result reads like a metro map you can explore, not a list you scroll. Consequences are organized along the STEEPLE dimensions (social, technological, economic, environmental, political, legal, ethical), so a scenario’s blind spots show up at a glance. If a whole dimension is thin, the map says so.',
-          'Foresight data has structure that generic graph tools throw away. Drop it into an off-the-shelf force-directed layout and it collapses into a hairball, exactly when the picture matters most. Futurescaper treats that structure as hard constraints: orders of consequence, causal lineage, category. The map stays a map as it grows.',
+          'Consequence mapping is a way to explore what a change might set in motion before you decide on it. You ask what follows, then what follows from that. Seven categories (social, technological, economic, environmental, political, legal, ethical) push people to think outside their own field.',
+          'The method started on post-its, moved to Miro, and then to a colleague’s AI proof of concept. I rebuilt that into a workspace: the design, the frontend and the backend.',
         ],
       },
       {
-        heading: 'The layout problem',
+        heading: 'The problem',
         body: [
-          'The layout is the argument. A consequence map has a grammar that force-directed graphs can’t respect. Consequences belong to orders (how many steps removed from the seed), every node carries a causal lineage back to that seed, and children should sit inside their parent’s outward cone instead of drifting back toward the center. The custom layout encodes all of it. Orders become concentric bands. Ring radius grows with node count, so crowded orders don’t collide. Each new node fills the largest angular gap.',
-          'That last rule buys the property users actually feel: spatial stability. When new AI-generated consequences arrive, existing nodes barely move, and the mental map you just built stays intact. I tuned for stability over elegance. An arrangement you can keep your bearings in beats a tighter one that reshuffles on every generation.',
+          'In a workshop, people write every card themselves and remember where they put it. Here the AI writes dozens in a few minutes, and the reader has seen none of them before.',
+          'The proof of concept showed that generating the map works. The design problem left was reading it.',
         ],
       },
       {
-        heading: 'My role',
+        heading: 'Read a card',
         body: [
-          'Futurescaper began as a colleague’s quick proof-of-concept: LLM calls fired straight from the browser, no backend, no persistence. I rebuilt it from the ground up, solo. The interface and graph rendering, the custom layout system, the exploration interactions, and a real backend to own the AI orchestration, prompt structure, and generation state. The concept was a shared starting point. The design, the frontend, and the backend are mine.',
-          'It’s the most focused instrument I’ve built at Futurity Systems. It distills lessons from FAST (knowledge-graph interfaces) and the Futurity Engine (streaming multi-agent reasoning) into one tool that does a single thing well: turn a scenario into a legible map you can think with.',
+          'One card says what kind of consequence it is, and whether it is good or bad, before you read a word of it.',
         ],
       },
       {
-        heading: 'Craft notes',
+        heading: 'Follow a path',
         body: [
-          'The interesting problems all lived at the design-engineering seam. How much layout stability do you trade for clarity when new nodes land? How do you make machine-generated content visibly distinct from human-curated content, so trust has a seam you can see? How do you keep interaction latency imperceptible while a layout recomputes over a growing graph? None of these is answerable from the design side or the engineering side alone.',
-          'The answers were concrete. Recompute layouts off the main thread, so interaction never stalls. Render AI-generated nodes in a distinct visual state until a human promotes them. Tune the layout for stability first, so the map is a place you return to, not a picture that gets redrawn.',
+          'From any card you can see how it follows from the scenario, step by step, and the rest of the map stays where it was.',
+        ],
+      },
+      {
+        heading: 'See the whole map',
+        body: [
+          'Zoomed out, the map shows which kinds of consequence pile up, and where each branch goes.',
+        ],
+      },
+      {
+        heading: 'Design for what deserves attention',
+        body: [
+          'The first card gave every attribute about the same weight. I asked people which consequence interested them, and why. Category came up again and again, often with sentiment. Impact mattered when it was critical. Order by itself rarely did.',
+          'So category and sentiment lead. Critical impact gets a flag. Everything else moves to one quiet line. Nothing was removed.',
+        ],
+      },
+      {
+        heading: 'Follow one path',
+        body: [
+          'I borrowed from the Barcelona metro map. It lets you follow one trip without reading the whole network first.',
+          'Each link takes the colour of its category and runs in straight and diagonal segments, like a line on a transit map. Select a card and its route back to the scenario gets thicker. The other cards dim and stay where they are, so you can follow one relationship and still know where you are on the map.',
+        ],
+      },
+      {
+        heading: 'The whole map',
+        body: [
+          'Zoomed out, the words are gone. What is left has to carry the reading. The frame colour says which category. The fill says good, bad or neutral. Each branch keeps to its own region.',
+          'One look tells you which kinds of consequence pile up, and where.',
+        ],
+      },
+      {
+        heading: 'The layout',
+        body: [
+          'The first auto-arrange stopped cards overlapping and did nothing else. I could see the result was hard to read. I couldn’t say exactly what a good layout was.',
+          'So I took a real map and arranged it myself, card by card, until I liked it.',
+        ],
+      },
+      {
+        heading: 'From target to candidates',
+        body: [
+          'Then I wrote down what I liked about it. Those lines became the brief.',
+          'Claude wrote candidate algorithms, and a page that drew the same maps with each one. I compared them by eye, two at a time. The constraints, the trade-offs I accepted and the integration were mine.',
+        ],
+      },
+      {
+        heading: 'The test',
+        body: [
+          'The layout that shipped is a pure function. Three maps have every card position saved. If a change moves a card, this test says so. It catches surprises. It can’t prove that every layout is good.',
+        ],
+      },
+      {
+        heading: 'Why record decisions',
+        body: [
+          'AI now writes a large share of the code I ship. I still own what gets specified, reviewed and accepted.',
+          'Code can pass every functional check and still go against a design decision. A second kind of tooltip works. A button that throws away someone’s layout works. I wanted the reasons to live somewhere more durable than my head or a conversation with an agent.',
+        ],
+      },
+      {
+        heading: 'Decision, convention, rule',
+        body: [
+          'A decision covers one choice. When the same reasoning comes up a few times, I write it once as a convention. The part of a convention that a script can check becomes a rule.',
+          'Most choices stay decisions. A small fix that follows an existing pattern needs none of this.',
+        ],
+      },
+      {
+        heading: 'Example',
+        body: [
+          'Auto-arrange rebuilds a map’s whole layout. On a map someone arranged by hand, that throws their work away. The four cards below follow that one decision from the record to the product.',
+        ],
+      },
+      {
+        heading: 'Example: the decision',
+        body: [
+          'Ask first, then offer undo. A fresh map that nobody has touched still arranges itself at the end of a build.',
+        ],
+      },
+      {
+        heading: 'Example: the convention',
+        body: [
+          'Upgrades and publishing needed the same answer, so the reasoning was written once.',
+        ],
+      },
+      {
+        heading: 'Example: the code',
+        body: [
+          'The line that holds the question points back to the record.',
+        ],
+      },
+      {
+        heading: 'Try it',
+        body: [
+          'This is the product’s own map, on a recorded run. Press play to watch it build. Then select a card to follow its path, open its sources, balance the thin categories, and auto-arrange. Everything is clickable.',
         ],
       },
       {
         heading: 'Outcome',
         body: [
-          'Futurescaper runs as a real product, a designed frontend on a backend that owns generation, live at futurescape.futurity.science. It’s the clearest small statement of the through-line in my work: an AI tool earns trust when its output is legible, and legibility is a layout problem as much as a model problem.',
+          'Futurescaper is live at futurescape.futurity.science. A scenario becomes a map you can read one card at a time, follow along one path, and take in whole. A finished map also turns into a report. The decisions behind it sit in the repository, next to the code they explain.',
         ],
       },
     ],
