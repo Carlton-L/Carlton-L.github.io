@@ -1,25 +1,19 @@
 ---
 /**
- * Futurescaper — flagship case-study network.
+ * Futurescaper: the flagship case study.
  *
- * INPUT (problem) → VIEW (hero: the product's self-generating landing map,
- * opens the story) → PROCESS (what/ownership/role/decisions) → VIEW (the real
- * product, live: interactive AGENTS.scn map) → OUT (outcome + next).
+ * Title and ownership, the hero (the product's landing map drawing itself), what it is and the
+ * four stages it came through. Then three sections:
+ *   01 READING THE MAP: the problem, three numbered readings (read a card, follow a path, see
+ *      the whole map), one section each, and how the layout behind the whole map was designed.
+ *   02 KEEPING THE DECISIONS: why working code can still break the design, three rule examples
+ *      before and after, decision / convention / rule, and one decision followed in four cards.
+ *   03 THE LIVE DEMO: the product on a recorded map.
  *
- * Two VIEW ops. fsHero hosts HeroMap (React island, client:only) — the
- * product's landing hero ported nearly verbatim (framer-motion, scripted
- * synthetic scenarios): a consequence map that draws itself on loop.
- *
- * The main VIEW op hosts FuturescaperDemo (React island, client:only) — the
- * product's REAL radial layout algorithm (layout.js, extraction allowed:
- * Futurescaper is public per Futurity ruling) rendered with @xyflow/react,
- * on a hand-authored synthetic "AI agents in knowledge work" futurescape,
- * in the product's own interactive-map visual language (metro cards, dark
- * radial seed, octilinear edges, STEEPLE coverage radar; lifted from
- * futurescaper/demos/interactive-map/preview.html). Paper #F4F1EA, amber
- * #E8A317 (dark ink on amber), Wong STEEPLE palette.
- * Prose comes from src/data/content.js — fact-checked, don't embellish.
+ * Prose comes from src/data/content.js: fact-checked, don't embellish. Labels, captions and the
+ * drawings stay here. Excerpts are real text from the Futurescaper repo, shortened.
  * Ownership numbers (35/100/100/100) are honest and verified.
+ * Prototype: docs/prototypes/futurescaper-case-study-restructure.html.
  */
 import Base from '../../layouts/Base.astro';
 import Operator from '../../components/Operator.astro';
@@ -28,17 +22,27 @@ import NextCase from '../../components/case/NextCase.astro';
 import OwnershipMeter from '../../components/case/OwnershipMeter.astro';
 import CaseTitle from '../../components/case/CaseTitle.astro';
 import SectionHead from '../../components/case/SectionHead.astro';
+import SectionBreak from '../../components/case/SectionBreak.astro';
 import LinkChip from '../../components/case/LinkChip.astro';
 import PhotoSlot from '../../components/case/PhotoSlot.astro';
+import CodeExcerpt from '../../components/case/CodeExcerpt.astro';
+import SideBySide from '../../components/case/SideBySide.astro';
+import CompareFrame from '../../components/case/CompareFrame.astro';
+import CycleStack from '../../components/case/CycleStack.astro';
+import DataList from '../../components/case/DataList.astro';
+import Figure from '../../components/case/Figure.astro';
+import FigurePair from '../../components/case/FigurePair.astro';
 import ViewSlot from '../../components/ViewSlot.astro';
 import PatchField from '../../components/PatchField.astro';
-import FuturescaperDemo from '../../components/react/demos/futurescaper/FuturescaperDemo.jsx';
+import CardSpecimen from '../../components/react/demos/futurescaper/CardSpecimen.jsx';
+import FuturescaperView from '../../components/react/demos/futurescaper/FuturescaperView.jsx';
 import HeroMap from '../../components/react/demos/futurescaper/HeroMap.jsx';
 import { projects } from '../../data/content.js';
 import { getCreativeWorkJsonLd, getBreadcrumbJsonLd } from '../../lib/seo.js';
 
 const project = projects.find((p) => p.slug === 'futurescaper');
 const cs = Object.fromEntries(project.caseStudy.map((s) => [s.heading, s.body]));
+const IMG = '/images/projects/futurescaper';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -53,23 +57,22 @@ const jsonLd = {
 };
 
 const links: [string, string][] = [
-  ['fsTitle', 'fsHero'],
-  ['fsHero', 'fsSect'],
-  ['fsSect', 'fsWhat'],
-  ['fsSect', 'fsBefore'],
-  ['fsWhat', 'fsOwn'],
-  ['fsWhat', 'fsRole'],
-  ['fsRole', 'fsCraft'],
-  ['fsCraft', 'fsD1'],
-  ['fsD1', 'fsD2'],
-  ['fsD2', 'fsD3'],
-  ['fsD3', 'fsLayout'],
-  ['fsLayout', 'fsView'],
+  ['fsTitle', 'fsHero'], ['fsHero', 'fsWhat'],
+  ['fsWhat', 'fsStages'],
+  ['fsStages', 'fsBr1'], ['fsBr1', 'fsRead'], ['fsRead', 'fsBefore'],
+  ['fsRead', 'fsR1'], ['fsR1', 'fsR2'], ['fsR2', 'fsR3'],
+  ['fsCard', 'fsEnc'], ['fsCard', 'fsOld'], ['fsOld', 'fsNew'],
+  ['fsPath', 'fsMetro'], ['fsMetro', 'fsChain'],
+  ['fsWhole', 'fsMap'],
+  ['fsMap', 'fsJudge'], ['fsJudge', 'fsBrief'], ['fsJudge', 'fsCrit'], ['fsBrief', 'fsCrit'], ['fsCrit', 'fsCmp'], ['fsCmp', 'fsTest'],
+  ['fsTest', 'fsBr2'], ['fsBr2', 'fsWhy'], ['fsWhy', 'fsX1'], ['fsX1', 'fsX2'],
+  ['fsX2', 'fsWeights'], ['fsWeights', 'fsKinds'],
+  ['fsWeights', 'fsEx'], ['fsEx', 'fsE1'], ['fsE1', 'fsE2'], ['fsE2', 'fsE3'], ['fsE3', 'fsE4'],
+  ['fsE4', 'fsBr3'], ['fsBr3', 'fsTry'], ['fsTry', 'fsView'],
   ['fsOutcome', 'fsOut'],
 ];
 
 // Flex layout: the page is a column of rows. Words: flexLayout in src/lib/patch-field.js.
-// 'area:w' is a card w twelfths wide. inset is side padding in columns. gap and mt are grid units (26px).
 const layout = {
   mode: 'flex',
   padTop: 48,
@@ -77,15 +80,160 @@ const layout = {
   rows: [
     { row: ['title:5', 'own:3'], justify: 'between' },
     { row: ['hero:10'], justify: 'center' },
-    { row: ['sect:6', 'bfr:4'], justify: 'center', gap: 8 },
-    { row: ['what:4', 'role:4'], justify: 'center', gap: 8 },
-    { row: ['craft:4'], justify: 'center' },
-    { row: ['d1:3', { op: 'd2', w: 3, mt: 1.5 }, { op: 'd3', w: 3, mt: 3 }], justify: 'between', inset: 1 },
-    { row: ['lay:6'], justify: 'center' },
-    { row: ['view:10'], justify: 'center' },
+    { row: ['what:6'], justify: 'center' },
+    { row: ['stages:6'], justify: 'center' },
+    { row: ['br1:8'], justify: 'center', mt: 1 },
+    { row: ['read:5', 'bfr:4'], justify: 'center', gap: 8, mt: 1 },
+    { row: ['r1:3', { op: 'r2', w: 3, mt: 1.5 }, { op: 'r3', w: 3, mt: 3 }], justify: 'between', inset: 1 },
+    { row: ['card:5', 'enc:4'], justify: 'center', gap: 8 },
+    { row: ['old:4', 'new:4'], justify: 'center', gap: 4 },
+    { row: ['path:6'], justify: 'center' },
+    { row: ['metro:5', 'chain:5'], justify: 'center', gap: 4 },
+    { row: ['whole:4', 'map:7'], justify: 'center', gap: 4, align: 'center' },
+    { row: ['judge:5', 'brief:5'], justify: 'center', gap: 4 },
+    { row: ['crit:4'], justify: 'center' },
+    { row: ['cmp:8'], justify: 'center' },
+    { row: ['test:6'], justify: 'center' },
+    { row: ['br2:8'], justify: 'center', mt: 1 },
+    { row: ['why:6'], justify: 'center', mt: 1 },
+    { row: ['x1:4', 'x2:4'], justify: 'center', gap: 4 },
+    { row: ['weights:5', 'kinds:4'], justify: 'center', gap: 8 },
+    { row: ['ex:6'], justify: 'center' },
+    { row: ['e1:6', 'e2:5'], justify: 'center', gap: 2 },
+    { row: ['e3:5', 'e4:6'], justify: 'center', gap: 2 },
+    { row: ['br3:8'], justify: 'center', mt: 1 },
+    { row: ['try:5'], justify: 'center', mt: 1 },
+    { row: ['view:12'], justify: 'center' },
     { row: ['outc:5', 'out:4'], justify: 'between' },
   ],
 };
+
+/* ── the same four cards, drawn the old way and the shipped way (recorded Asymmetric run) ── */
+const cards = [
+  { category: 'social', sentiment: 'negative', importance: 'critical', probability: 'probable', timeFrame: 'short-term', text: 'Routine entry-level knowledge jobs shrink fast, hitting graduates and junior staff hardest.' },
+  { category: 'economic', sentiment: 'positive', importance: 'high', probability: 'plausible', timeFrame: 'short-term', text: "Law and consulting firms rebuild apprenticeship via AI-supervised 'agent manager' tracks for graduates." },
+  { category: 'political', sentiment: 'positive', importance: 'medium', probability: 'possible', timeFrame: 'immediate', text: 'Governments mandate junior-hiring quotas or apprentice subsidies to protect the pipeline.' },
+  { category: 'ethical', sentiment: 'neutral', importance: 'medium', probability: 'probable', timeFrame: 'immediate', text: 'Workers and managers wrestle with trust, accountability and meaning when agents decide.' },
+];
+const readout = (c) => [c.category, c.sentiment, c.importance, c.probability].join(' · ').toUpperCase();
+
+const encoding: [string, string][] = [
+  ['CATEGORY', 'The frame colour, the icon and the label.'],
+  ['SENTIMENT', 'The fill and the mark. The fill reads from far away, the mark up close.'],
+  ['CRITICAL IMPACT', 'A flag and a glow. Only critical gets them.'],
+  ['PROBABILITY · TIME · IMPACT', 'One quiet line at the bottom of the card.'],
+];
+const criteria = [
+  'Lines cross as little as possible.',
+  'Lines stay out from under cards.',
+  'Children sit close to their parent.',
+  'Each branch keeps to its own region.',
+];
+// [what went wrong, the record that corrects it]
+const rules: [string, string][] = [
+  ["THE BROWSER'S OWN TOOLTIP", 'EVERY TOOLTIP USES UI/TOOLTIP'],
+  ["TECHNOLOGICAL'S BLUE ON THE REPORT'S PREPARE QUADRANT", 'A CATEGORY COLOR IS FOR ITS CATEGORY ALONE'],
+  ['A DIFFERENT SPINNER IN EACH PLACE', 'EVERY SPINNER USES AMBER600'],
+];
+const kinds: [string, string][] = [
+  ['DECISION', 'One choice and its reason, with what I turned down. A short file in the repository.'],
+  ['CONVENTION', 'The same reasoning, after it has come up more than once. Written as guidance.'],
+  ['RULE', 'The part of a convention a script can check reliably.'],
+];
+
+const recordExcerpt = `id: DR-20261130-respect-hand-layouts
+title: Auto-arrange never runs on a map the user
+       arranged by hand
+status: accepted
+…
+## Chosen
+Once, automatically, at the end of a fresh AI build,
+and only if nobody has touched the map. On a map the
+user has arranged, the button asks first, and an undo
+toast follows.`;
+const conventionExcerpt = `### Ask before an action spends, undoes or publishes
+
+- Approach: Ask at the moment it would happen, and
+  say what it costs or changes. Only the confirm
+  makes it happen.
+- Scope: Map upgrades, auto-arrange on a map the
+  user has arranged, and publishing.`;
+const codeExcerpt = `// design: DR-20261130-respect-hand-layouts
+const [confirmArrange, setConfirmArrange] = useState(false);`;
+const testExcerpt = `it.each(fixtures)('%s matches the lab output', (_name, fx) => {
+  const pos = computeTidyLayout(fx.consequences);
+  expect(pos.size).toBe(Object.keys(fx.golden).length);
+  for (const [id, [x, y]] of Object.entries(fx.golden)) {
+    const p = pos.get(id)!;
+    expect(Math.abs(p.x - x), \`\${id}.x\`).toBeLessThan(0.01);
+    expect(Math.abs(p.y - y), \`\${id}.y\`).toBeLessThan(0.01);
+  }
+});`;
+
+/* ── four drawings of the same small map, one per medium ── */
+const C = [120, 86];
+const N: [number, number, number][] = [[50, 38, 0], [122, 24, 1], [192, 40, 2], [202, 116, 3], [126, 148, 0], [44, 122, 1], [18, 80, 2], [224, 76, 3]];
+const POST = ['#f4dc5a', '#f29bb8', '#8fc8f0', '#a9dc9a'];
+const rot = [-7, 4, 6, -4, 3, -6, 5, -3];
+const scribble = (x: number, y: number, w: number, ink: string) =>
+  [0, 1, 2].map((i) => `<path d="M${x + 4} ${y + 7 + i * 5} q${(w - 8) / 4} -2 ${(w - 8) / 2} 0 t${(w - 8) / 2 - (i === 2 ? 6 : 0)} 0" fill="none" stroke="${ink}" stroke-width="1" stroke-linecap="round" opacity=".55"/>`).join('');
+
+const svgPostits = `<svg viewBox="0 0 240 170" role="img" aria-label="Post-it notes on a wall, joined by marker lines to one note in the middle"><rect width="240" height="170" fill="#1b1b1f"/>
+${N.map(([x, y]) => `<path d="M${C[0]} ${C[1]} Q${(C[0] + x) / 2 + (y - C[1]) * 0.12} ${(C[1] + y) / 2 - (x - C[0]) * 0.12} ${x} ${y}" fill="none" stroke="#b9b9c0" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`).join('')}
+${N.map(([x, y, k], i) => `<g transform="rotate(${rot[i]} ${x} ${y})"><rect x="${x - 15}" y="${y - 14}" width="30" height="28" fill="${POST[k]}"/><path d="M${x - 15} ${y + 14} h30 v-5 z" fill="#000" opacity=".08"/>${scribble(x - 15, y - 14, 30, '#3b3620')}</g>`).join('')}
+<g transform="rotate(-2 ${C[0]} ${C[1]})"><rect x="${C[0] - 21}" y="${C[1] - 18}" width="42" height="36" fill="#f6f1df"/>${scribble(C[0] - 21, C[1] - 14, 42, '#222')}</g></svg>`;
+
+const svgMiro = `<svg viewBox="0 0 240 170" role="img" aria-label="The same notes on an online whiteboard, tidied, with connector arrows and a second person's cursor"><defs><pattern id="mdots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#c9c9d1"/></pattern><marker id="marr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 6 3 0 6z" fill="#7b7f8a"/></marker></defs>
+<rect width="240" height="170" fill="#f3f3f5"/><rect width="240" height="170" fill="url(#mdots)"/>
+${N.map(([x, y]) => { const dx = x - C[0], dy = y - C[1], l = Math.hypot(dx, dy); return `<path d="M${C[0] + (dx / l) * 24} ${C[1] + (dy / l) * 20} L${x - (dx / l) * 19} ${y - (dy / l) * 18}" stroke="#7b7f8a" stroke-width="1.1" marker-end="url(#marr)"/>`; }).join('')}
+${N.map(([x, y, k]) => `<rect x="${x - 14.5}" y="${y - 12.5}" width="30" height="27" fill="#000" opacity=".1"/><rect x="${x - 15}" y="${y - 14}" width="30" height="27" fill="${POST[k]}"/>${scribble(x - 15, y - 14, 30, '#3b3620')}`).join('')}
+<rect x="${C[0] - 21}" y="${C[1] - 17}" width="42" height="34" fill="#fff" stroke="#2f6bff" stroke-width="1.4"/>${scribble(C[0] - 21, C[1] - 13, 42, '#222')}
+${[[C[0] - 21, C[1] - 17], [C[0] + 21, C[1] - 17], [C[0] - 21, C[1] + 17], [C[0] + 21, C[1] + 17]].map(([x, y]) => `<rect x="${x - 2}" y="${y - 2}" width="4" height="4" fill="#fff" stroke="#2f6bff"/>`).join('')}
+<rect x="6" y="52" width="13" height="66" rx="4" fill="#fff" stroke="#dcdce2"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="9.5" y="${57 + i * 12}" width="6" height="6" rx="1.5" fill="${i === 1 ? '#2f6bff' : '#b9bcc6'}"/>`).join('')}
+<path d="M163 128 l0 12 3.2-2.8 2.4 5 2-1-2.4-4.8 4.2-.2z" fill="#e2468f" stroke="#fff" stroke-width=".6"/><rect x="172" y="140" width="22" height="8" rx="2" fill="#e2468f"/></svg>`;
+
+const scat: [number, number, number][] = [];
+for (let i = 0; i < 30; i++) {
+  const a = i * 2.39996 + 0.4, r = 26 + ((i * 37) % 47);
+  scat.push([150 + Math.cos(a) * r * 1.25, 92 + Math.sin(a) * r * 0.78, (i * 7) % 5 < 3 ? 0 : 1]);
+}
+const svgPoc = `<svg viewBox="0 0 240 170" role="img" aria-label="A browser window: a sidebar and a canvas of many small red and green cards, each joined to the centre by a straight line"><rect width="240" height="170" fill="#dfe1e6"/>
+<rect x="8" y="8" width="224" height="154" rx="5" fill="#fff" stroke="#b9bcc6"/><path d="M8 13 a5 5 0 0 1 5-5 h214 a5 5 0 0 1 5 5 v9 h-224z" fill="#eceef2"/>
+${[0, 1, 2].map((i) => `<circle cx="${17 + i * 8}" cy="15" r="2.2" fill="${['#f0625d', '#f5bd4f', '#5fc454'][i]}"/>`).join('')}<rect x="52" y="11.5" width="120" height="7" rx="3.5" fill="#fff" stroke="#d5d8de" stroke-width=".6"/>
+<rect x="8.5" y="22" width="56" height="139.5" fill="#f6f7f9"/><path d="M64.5 22 v140" stroke="#dcdfe5"/>
+${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="14" y="${30 + i * 9}" width="${[40, 32, 44, 28, 38, 22, 34][i]}" height="3.4" rx="1.7" fill="${i === 0 ? '#9aa0ad' : '#d4d7de'}"/>`).join('')}
+${[0, 1, 2].map((i) => `<rect x="14" y="${104 + i * 14}" width="44" height="9" rx="2" fill="#fff" stroke="#d4d7de" stroke-width=".7"/>`).join('')}
+${scat.map(([x, y, k]) => `<path d="M150 92 L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${k ? '#7fc796' : '#e79a9a'}" stroke-width=".6"/>`).join('')}
+${scat.map(([x, y, k]) => `<rect x="${(x - 8).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="16" height="10" rx="1.5" fill="${k ? '#dcf5e2' : '#fde0e0'}" stroke="${k ? '#55b274' : '#e06a6a'}" stroke-width=".8"/><path d="M${(x - 5.5).toFixed(1)} ${(y - 1.6).toFixed(1)} h11 M${(x - 5.5).toFixed(1)} ${(y + 1.6).toFixed(1)} h7" stroke="${k ? '#55b274' : '#e06a6a'}" stroke-width=".7" opacity=".6"/>`).join('')}
+<rect x="139" y="85" width="22" height="14" rx="2" fill="#dbe7ff" stroke="#4d7fe0"/></svg>`;
+
+const FCAT = ['#CC79A7', '#56B4E9', '#E69F00', '#009E73', '#D55E00', '#007CBF', '#F0E442'];
+const FT = ['#fde7e7', '#e4f5e9', '#fff'];
+const fsNodes: [number, number, number, number, [number, number][]][] = [
+  [120, 30, 1, 1, [[120, 86], [120, 44]]],
+  [58, 38, 0, 0, [[120, 86], [72, 38]]],
+  [186, 38, 2, 0, [[120, 86], [168, 38]]],
+  [46, 92, 6, 2, [[120, 86], [64, 86], [58, 92]]],
+  [198, 92, 3, 0, [[120, 86], [176, 86], [182, 92]]],
+  [74, 142, 4, 2, [[120, 86], [86, 120], [86, 132]]],
+  [166, 142, 5, 0, [[120, 86], [154, 120], [154, 132]]],
+  [20, 52, 0, 1, [[44, 38], [28, 38], [20, 46]]],
+  [224, 52, 2, 1, [[200, 38], [214, 38], [222, 46]]],
+  [214, 134, 3, 0, [[198, 100], [198, 118], [208, 128]]],
+];
+const svgFs = `<svg viewBox="0 0 240 170" role="img" aria-label="A Futurescaper map: cards framed in category colours around a dark scenario card, joined by straight and diagonal coloured lines"><defs><pattern id="fgrid" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#e4dfd2" stroke-width=".5"/></pattern></defs>
+<rect width="240" height="170" fill="#F4F1EA"/><rect width="240" height="170" fill="url(#fgrid)"/>
+${fsNodes.map(([, , k, , p]) => `<path d="M${p.map((q) => q.join(' ')).join(' L')}" fill="none" stroke="${FCAT[k]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+${fsNodes.map(([x, y, k, t]) => `<rect x="${x - 14}" y="${y - 10}" width="28" height="20" rx="4.5" fill="${FCAT[k]}"/><rect x="${x - 11.5}" y="${y - 7.5}" width="23" height="15" rx="2.6" fill="${FT[t]}"/><path d="M${x - 8} ${y - 2.5} h14 M${x - 8} ${y + 1} h10" stroke="#15140f" stroke-width=".8" opacity=".5"/>`).join('')}
+<rect x="101" y="74" width="38" height="24" rx="4" fill="#15140f"/><path d="M107 82 h24 M107 86.5 h18 M107 91 h21" stroke="#fff" stroke-width=".9" opacity=".75"/></svg>`;
+
+const stages = [
+  { svg: svgPostits, cap: '01 · POST-ITS' },
+  { svg: svgMiro, cap: '02 · MIRO' },
+  { svg: svgPoc, cap: '03 · PROOF OF CONCEPT' },
+  { svg: svgFs, cap: '04 · FUTURESCAPER' },
+];
+
 ---
 
 <Base
@@ -93,22 +241,19 @@ const layout = {
   description={project.description}
   jsonLd={jsonLd}
 >
-  <PatchField id="fsNet" links={links} height="3800px" layout={layout} label="Futurescaper case-study network — press P for reading mode">
-    <!-- INPUT -->
+  <PatchField id="fsNet" links={links} height="9000px" layout={layout} label="Futurescaper case-study network — press P for reading mode">
     <CaseTitle
       id="fsTitle"
       area="title"
       meta={project.meta}
-      sub={"// FORESIGHT DATA DEFEATS GENERIC GRAPH TOOLS. FORCE LAYOUTS COLLAPSE INTO HAIRBALLS EXACTLY WHEN THE PICTURE MATTERS. THIS ONE DOESN'T."}
+      sub={'// AN AI CAN WRITE DOZENS OF CONSEQUENCES IN A FEW MINUTES. THE PERSON READING THEM WROTE NONE. I DESIGNED THE MAP SO THEY CAN READ IT.'}
       links={[{ href: project.liveUrl, label: 'LIVE · futurescape.futurity.science' }]}
     >
       A metro map for <span class="sig">possible futures</span>
     </CaseTitle>
 
-    <!-- OWNERSHIP (honest numbers, verified) — sits with the title up top -->
     <OwnershipMeter id="fsOwn" rows={[['CONCEPT', 35], ['DESIGN', 100], ['FRONTEND', 100], ['BACKEND', 100]]} note="SOLO REBUILD FROM A COLLEAGUE'S POC: UI, LAYOUT SYSTEM, AND A REAL BACKEND, FROM ZERO." />
 
-    <!-- VIEW (opener): the product's landing hero — a map generating itself -->
     <Operator id="fsHero" demo="fsHero" name="futurescaper_view · live_map" type="view" area="hero" maxw={900}>
       <div class="fs-viewerwrap">
         <ViewSlot poster="COOKING VIEWER · SELF-GENERATING MAP…" bg="var(--paper)" ink="var(--ink-muted)">
@@ -117,13 +262,27 @@ const layout = {
       </div>
     </Operator>
 
-    <Operator id="fsSect" name="process · the_build" type="txt" area="sect">
-      <SectionHead meta="PROCESS · WHAT IT IS / MY ROLE / THREE DECISIONS" sub="What it is, where I fit, and the three decisions that shaped the build. Then the product itself, running live below.">
-        From <span class="sig">hairball</span> to metro map
-      </SectionHead>
+    <!-- what it is, and how the method got here -->
+    <Operator id="fsWhat" name="txt · what_it_is" type="txt" area="what">
+      <SectionHead>From workshop to <span class="sig">workspace</span></SectionHead>
+      {cs['What it is'].map((p) => <p class="cs-p">{p}</p>)}
     </Operator>
 
-    <!-- reserved slot: screenshot of the original POC, once it's dug up -->
+    <Operator id="fsStages" name="stages · post_its_to_futurescaper" type="view" area="stages">
+      <div class="fs-stages">
+        {stages.map((s) => (
+          <Figure caption={s.cap}><Fragment set:html={s.svg} /></Figure>
+        ))}
+      </div>
+    </Operator>
+
+    <SectionBreak id="fsBr1" area="br1" num={1} label="READING THE MAP" />
+
+    <Operator id="fsRead" name="txt · the_problem" type="txt" area="read">
+      <SectionHead>Reading a map you didn't <span class="sig">write</span></SectionHead>
+      {cs['The problem'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
     <Operator id="fsBefore" name="before · original_poc" type="view" area="bfr" maxw={360} ports="in">
       <PhotoSlot split>
         <!-- a lens follows the mouse, and a click or tap expands the picture to fill the window -->
@@ -199,59 +358,251 @@ const layout = {
       </script>
     </Operator>
 
-    <Operator id="fsWhat" name="txt · what_it_is" type="txt" area="what">
-      {cs['What it is'].map((p) => <p class="cs-p">{p}</p>)}
-    </Operator>
-
-
-    <Operator id="fsRole" name="txt · my_role" type="txt" area="role">
-      {cs['My role'].map((p) => <p class="cs-p">{p}</p>)}
-    </Operator>
-
-    <Operator id="fsCraft" name="process · craft_notes" type="txt" area="craft">
-      {cs['Craft notes'].map((p) => <p class="cs-p">{p}</p>)}
-    </Operator>
-
-    <!-- PROCESS: the three design-engineering decisions -->
-    <DecisionCard id="fsD1" area="d1" num={1} slug="spatial_memory" title="Spatial memory">
-      <p class="cs-p">When new AI-generated scenarios arrive, existing nodes barely move. Users keep their mental map; stability beats elegance.</p>
+<!-- the three readings: each is answered by its own numbered section below -->
+    <DecisionCard id="fsR1" area="r1" num={1} kind="reading" slug="read_a_card" title="Read a card">
+      {cs['Read a card'].map((p) => <p class="cs-p">{p}</p>)}
+    </DecisionCard>
+    <DecisionCard id="fsR2" area="r2" num={2} kind="reading" slug="follow_a_path" title="Follow a path">
+      {cs['Follow a path'].map((p) => <p class="cs-p">{p}</p>)}
+    </DecisionCard>
+    <DecisionCard id="fsR3" area="r3" num={3} kind="reading" slug="see_the_whole_map" title="See the whole map">
+      {cs['See the whole map'].map((p) => <p class="cs-p">{p}</p>)}
     </DecisionCard>
 
-    <DecisionCard id="fsD2" area="d2" num={2} slug="provenance" title="Visible provenance">
-      <p class="cs-p">Machine-generated content renders visually distinct until a human promotes it. Trust needs a visible seam.</p>
-    </DecisionCard>
-
-    <DecisionCard id="fsD3" area="d3" num={3} slug="off_thread" title="Off the main thread">
-      <p class="cs-p">Layouts recompute off the main thread. Interaction latency stays imperceptible even as the scenario space grows.</p>
-    </DecisionCard>
-
-    <!-- PROCESS: the core argument, set up right before the live demo -->
-    <Operator id="fsLayout" name="process · the_layout_problem" type="txt" area="lay" maxw={600}>
-      {cs['The layout problem'].map((p) => <p class="cs-p">{p}</p>)}
+    <!-- 1 of 3 · read a card -->
+    <Operator id="fsCard" name="txt · read_a_card" type="txt" area="card">
+      <SectionHead num={1}>Design for what deserves <span class="sig">attention</span></SectionHead>
+      {cs['Design for what deserves attention'].map((p) => <p class="cs-p">{p}</p>)}
     </Operator>
 
-    <!-- VIEW: the real product, live — real layout code, synthetic data -->
-    <Operator id="fsView" demo="fsView" name="futurescaper_view · AGENTS.scn" type="view" area="view" maxw={900}>
+    <Operator id="fsEnc" name="card_encoding" type="data" area="enc">
+      <DataList items={encoding} />
+    </Operator>
+
+    <SideBySide>
+    <Operator id="fsOld" name="before · every_attribute_encoded" type="view" area="old">
+      <CycleStack group="cards" caption="BEFORE · RECONSTRUCTED" labels={cards.map(readout)} fit={300} bg="#f8fafc" class="fs-oldstage">
+        {cards.map((c) => (
+          <div class={`fs-oldcard s-${c.sentiment} p-${c.probability} i-${c.importance}`}>
+            <p>{c.text}</p>
+            <div class="fs-oldmeta"><span>{c.category}</span><span>{c.timeFrame}</span></div>
+          </div>
+        ))}
+      </CycleStack>
+    </Operator>
+
+    <Operator id="fsNew" name="after · the_shipped_card" type="view" area="new">
+      <CycleStack group="cards" caption="AFTER · SHIPPED" labels={cards.map(readout)} fit={300} bg="#f4f1ea" class="fsdemo fs-spec">
+        {cards.map((c) => <CardSpecimen c={c} />)}
+      </CycleStack>
+    </Operator>
+    </SideBySide>
+
+    <!-- 2 of 3 · follow a path -->
+    <Operator id="fsPath" name="txt · follow_a_path" type="txt" area="path">
+      <SectionHead num={2}>Follow one <span class="sig">path</span></SectionHead>
+      {cs['Follow one path'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <SideBySide>
+    <Operator id="fsMetro" name="reference · barcelona_metro" type="view" area="metro">
+      <Figure note="CROPPED">
+        <img src={`${IMG}/metro-map-commons.jpg`} width="1200" height="811" loading="lazy" decoding="async" alt="The centre of a Barcelona metro map: coloured lines in straight and diagonal segments, with stations from Sants Estació to Glòries and from Diagonal down to Drassanes" />
+        <span slot="caption"><a href="https://commons.wikimedia.org/wiki/File:Barcelona_Metro_Map.svg" target="_blank" rel="noopener">BARCELONA METRO MAP</a> · VINALS, WIKIMEDIA COMMONS · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></span>
+      </Figure>
+    </Operator>
+
+    <Operator id="fsChain" name="shipped · one_card_selected" type="view" area="chain">
+      <Figure caption="THE PRODUCT · ONE CARD SELECTED">
+        <img src={`${IMG}/selected-path.jpg`} width="1100" height="745" loading="lazy" decoding="async" alt="Futurescaper with one card selected. The route from it back toward the scenario card is drawn thick. The cards off the route are flat blocks of their category colour, and none has moved." />
+      </Figure>
+    </Operator>
+    </SideBySide>
+
+    <!-- 3 of 3 · see the whole map -->
+    <Operator id="fsWhole" name="txt · see_the_whole_map" type="txt" area="whole">
+      <SectionHead num={3}>See the <span class="sig">whole map</span></SectionHead>
+      {cs['The whole map'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <Operator id="fsMap" name="shipped · the_whole_map" type="view" area="map">
+      <Figure caption="THE PRODUCT · A WHOLE MAP, ZOOMED OUT" note="SCREENSHOT">
+        <img src={`${IMG}/whole-map.jpg`} width="1500" height="1096" loading="lazy" decoding="async" alt="A whole Futurescaper map, zoomed out: about forty cards in category colours spread around the dark scenario card, each branch in its own region" />
+      </Figure>
+    </Operator>
+
+    <!-- how the layout behind "see the whole map" was designed -->
+    <Operator id="fsJudge" name="process · the_layout" type="txt" area="judge">
+      <SectionHead meta="PROCESS · THE LAYOUT BEHIND THE WHOLE MAP">Turn design judgement into a <span class="sig">repeatable test</span></SectionHead>
+      {cs['The layout'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <Operator id="fsBrief" name="txt · from_target_to_candidates" type="txt" area="brief">
+      {cs['From target to candidates'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <Operator id="fsCrit" name="criteria_out" type="data" area="crit">
+      <DataList kind="rules" items={criteria} />
+    </Operator>
+
+    <Operator id="fsCmp" demo="fsCmp" name="before_after · the_same_map" type="view" area="cmp" maxw={760}>
+      <CompareFrame
+        label="The first layout and the shipped layout on the same map: drag the line, or use the arrow keys"
+        title="THE SAME MAP, TWO LAYOUTS" tag="CARDS AS OUTLINES"
+        before="BEFORE" beforeMore=" · RINGS" after="AFTER" afterMore=" · SHIPPED"
+        sides={['the first layout', 'the shipped layout']} bg="#f4f1ea"
+      >
+        <img slot="before" src={`${IMG}/layout-rings.jpg`} width="1200" height="999" loading="lazy" decoding="async" alt="The first layout: cards on rings around the scenario, with lines crossing each other" />
+        <img slot="after" src={`${IMG}/layout-shipped.jpg`} width="1200" height="999" loading="lazy" decoding="async" alt="The shipped layout: each branch in its own region, with no lines crossing" />
+      </CompareFrame>
+    </Operator>
+
+    <Operator id="fsTest" name="txt · the_test" type="txt" area="test">
+      {cs['The test'].map((p) => <p class="cs-p">{p}</p>)}
+      <CodeExcerpt code={testExcerpt} file="frontend/src/tidyLayout/tidyLayout.test.ts" note="three maps, every card position" />
+    </Operator>
+
+    <SectionBreak id="fsBr2" area="br2" num={2} label="KEEPING THE DECISIONS" />
+
+    <Operator id="fsWhy" name="txt · why_record_decisions" type="txt" area="why">
+      <SectionHead>Code can work and still break the <span class="sig">design</span></SectionHead>
+      {cs['Why record decisions'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <!-- three places where code worked and went against a decision: before and after, cycling together -->
+    <SideBySide>
+    <Operator id="fsX1" name="before · works_and_breaks_a_decision" type="view" area="x1">
+      <CycleStack group="rules" caption="BEFORE · RULE BROKEN" labels={rules.map((r) => r[0])} fit={300} maxScale={1.25} every={3600} bg="#f4f1ea" class="fs-rulestage">
+        <div class="fs-mini m-tip">
+          <div class="m-tb"><span class="m-btn hot"><i class="m-ico"></i>Auto-arrange</span><span class="m-btn">Simple view</span><span class="m-btn">Present</span></div>
+          <span class="m-cursor"></span><span class="m-tip-native">Rebuild this map’s layout</span>
+        </div>
+        <div class="fs-mini m-col bad">
+          <span class="m-stem a"></span><span class="m-stem b"></span><span class="m-bar full"></span><span class="m-same">ONE COLOR, TWO MEANINGS</span>
+          <div class="m-card"><span class="m-clab"><i></i>TECHNOLOGICAL</span><span class="m-line"></span><span class="m-line s"></span><span class="m-dot a"></span></div>
+          <div class="m-matrix"><span class="m-q">MONITOR</span><span class="m-q">ACT NOW</span><span class="m-q">LOW PRIORITY</span><span class="m-q p">PREPARE</span>
+            <i class="d act" style="left:79%;top:36%"></i><i class="d act" style="left:91%;top:28%"></i><i class="d mon" style="left:22%;top:24%"></i><i class="d low" style="left:30%;top:74%"></i><i class="d low" style="left:14%;top:62%"></i><i class="d prep" style="left:86%;top:80%"></i><span class="m-dot b"></span></div>
+        </div>
+        <div class="fs-mini m-spin bad">
+          <div class="m-tile dashed"><span class="m-ring a"></span><span>New card</span></div>
+          <div class="m-tile"><span class="m-ring b"></span><span>Loading map</span></div>
+          <div class="m-tile dark"><span class="m-ring c"></span><span>Generating</span></div>
+        </div>
+      </CycleStack>
+    </Operator>
+    <Operator id="fsX2" name="after · follows_the_record" type="view" area="x2">
+      <CycleStack group="rules" caption="AFTER · CORRECTED" labels={rules.map((r) => r[1])} fit={300} maxScale={1.25} every={3600} bg="#f4f1ea" class="fs-rulestage">
+        <div class="fs-mini m-tip">
+          <div class="m-tb"><span class="m-btn hot"><i class="m-ico"></i>Auto-arrange</span><span class="m-btn">Simple view</span><span class="m-btn">Present</span></div>
+          <span class="m-cursor"></span><span class="m-tip-themed">Rebuild this map’s layout</span>
+        </div>
+        <div class="fs-mini m-col ok">
+          <span class="m-stem a"></span><span class="m-stem b"></span><span class="m-bar l"></span><span class="m-bar r"></span><span class="m-x">×</span><span class="m-same">ONE COLOR PER MEANING</span>
+          <div class="m-card"><span class="m-clab"><i></i>TECHNOLOGICAL</span><span class="m-line"></span><span class="m-line s"></span><span class="m-dot a"></span></div>
+          <div class="m-matrix"><span class="m-q">MONITOR</span><span class="m-q">ACT NOW</span><span class="m-q">LOW PRIORITY</span><span class="m-q p">PREPARE</span>
+            <i class="d act" style="left:79%;top:36%"></i><i class="d act" style="left:91%;top:28%"></i><i class="d mon" style="left:22%;top:24%"></i><i class="d low" style="left:30%;top:74%"></i><i class="d low" style="left:14%;top:62%"></i><i class="d prep" style="left:86%;top:80%"></i><span class="m-dot b"></span></div>
+        </div>
+        <div class="fs-mini m-spin ok">
+          <div class="m-tile dashed"><span class="m-ring a"></span><span>New card</span></div>
+          <div class="m-tile"><span class="m-ring b"></span><span>Loading map</span></div>
+          <div class="m-tile dark"><span class="m-ring c"></span><span>Generating</span></div>
+        </div>
+      </CycleStack>
+    </Operator>
+    </SideBySide>
+
+    <Operator id="fsWeights" name="txt · decision_convention_rule" type="txt" area="weights">
+      <SectionHead>Not every decision becomes a <span class="sig">rule</span></SectionHead>
+      {cs['Decision, convention, rule'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <Operator id="fsKinds" name="three_weights" type="data" area="kinds">
+      <DataList items={kinds} />
+    </Operator>
+
+    <!-- the example, signposted as one -->
+    <Operator id="fsEx" name="example · one_decision_followed" type="txt" area="ex">
+      <SectionHead meta="ONE DECISION · ASK BEFORE REPLACING SOMEONE'S WORK" sub={cs['Example'][0]}>
+        An example <span class="sig">decision flow</span>
+      </SectionHead>
+    </Operator>
+
+    <Operator id="fsE1" name="example_1_of_4 · the_decision" type="data" area="e1">
+      <p class="cst-meta">EXAMPLE 1 OF 4 · THE DECISION</p>
+      {cs['Example: the decision'].map((p) => <p class="cs-p">{p}</p>)}
+      <CodeExcerpt code={recordExcerpt} file="design/decisions/DR-20261130-respect-hand-layouts.md" note="shortened" />
+    </Operator>
+
+    <Operator id="fsE2" name="example_2_of_4 · the_convention" type="data" area="e2">
+      <p class="cst-meta">EXAMPLE 2 OF 4 · THE CONVENTION</p>
+      {cs['Example: the convention'].map((p) => <p class="cs-p">{p}</p>)}
+      <CodeExcerpt code={conventionExcerpt} file="design/conventions.md" note="shortened" />
+    </Operator>
+
+    <Operator id="fsE3" name="example_3_of_4 · the_code" type="data" area="e3">
+      <p class="cst-meta">EXAMPLE 3 OF 4 · THE CODE</p>
+      {cs['Example: the code'].map((p) => <p class="cs-p">{p}</p>)}
+      <CodeExcerpt code={codeExcerpt} file="frontend/src/components/FuturescapeMap.tsx" />
+    </Operator>
+
+    <Operator id="fsE4" name="example_4_of_4 · the_product" type="view" area="e4">
+      <p class="cst-meta">EXAMPLE 4 OF 4 · THE PRODUCT</p>
+      <FigurePair cols="1.5fr 1fr">
+        <Figure caption="IT ASKS FIRST">
+          <img src={`${IMG}/arrange-confirm.jpg`} width="940" height="430" loading="lazy" decoding="async" alt="A dialog in Futurescaper: Auto-arrange this map? This rebuilds the layout from the map's structure. Every card moves, including the ones you placed by hand. You can undo it right afterwards. Buttons: Cancel, Auto-arrange." />
+        </Figure>
+        <Figure caption="THEN IT OFFERS UNDO">
+          <img src={`${IMG}/arrange-toast.jpg`} width="740" height="160" loading="lazy" decoding="async" alt="A toast in Futurescaper: Map re-arranged, with an Undo button and a countdown" />
+        </Figure>
+      </FigurePair>
+    </Operator>
+
+    <SectionBreak id="fsBr3" area="br3" num={3} label="THE LIVE DEMO" />
+
+    <Operator id="fsTry" name="txt · try_it" type="txt" area="try">
+      <SectionHead>Try <span class="sig">it</span></SectionHead>
+      {cs['Try it'].map((p) => <p class="cs-p">{p}</p>)}
+    </Operator>
+
+    <Operator id="fsView" demo="fsView" name="futurescaper_view · AGENTS.scn" type="view" area="view" maxw={1100}>
       <div class="fs-viewerwrap">
-        <ViewSlot poster="COOKING VIEWER · REAL LAYOUT CODE, SYNTHETIC DATA…" bg="var(--paper)" ink="var(--ink-muted)">
-          <FuturescaperDemo client:settled={{ rootMargin: '600px' }} />
+        <ViewSlot poster="COOKING VIEWER · THE PRODUCT'S OWN MAP · EVERYTHING IS CLICKABLE…" wait="event" bg="var(--paper)" ink="var(--ink-muted)">
+          <FuturescaperView client:settled={{ rootMargin: '600px' }} />
         </ViewSlot>
       </div>
+      {/* The live map's document and scripts are only used down here. Fetch them once the page is
+          idle, so they are in the cache by the time the visitor scrolls this far. */}
+      <script is:inline data-astro-rerun>
+      (() => {
+        const warm = async () => {
+          try {
+            const html = await (await fetch('/demos/futurescaper/?start=wait')).text();
+            for (const m of html.matchAll(/(?:component-url|renderer-url)="([^"]+)"/g)) {
+              const link = document.createElement('link');
+              link.rel = 'modulepreload'; link.href = m[1];
+              document.head.appendChild(link);
+            }
+          } catch (e) { /* the frame loads them itself when it mounts */ }
+        };
+        const idle = () => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 1500));
+        if (navigator.connection && navigator.connection.saveData) return;
+        if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+      })();
+      </script>
     </Operator>
 
-    <!-- OUT -->
     <Operator id="fsOutcome" name="out · outcome" type="txt" area="outc" ports="in">
       {cs['Outcome'].map((p) => <p class="cs-p">{p}</p>)}
       <LinkChip href={project.liveUrl} label="VISIT LIVE · futurescape.futurity.science" spaced />
     </Operator>
 
-    <NextCase id="fsOut" from="futurescaper" tagline="THE LAYOUT IS THE ARGUMENT." />
+    <NextCase id="fsOut" from="futurescaper" tagline="READ A CARD. FOLLOW A PATH. SEE THE WHOLE MAP." />
   </PatchField>
 </Base>
 
+
 <style>
-
-
+  .fs-viewerwrap { margin: -12px -14px; }
 
   /* the photo's caption (PhotoSlot): the hint changes with the input */
   :global(.cs-photosub) i { font-style: normal; color: var(--signal); white-space: nowrap; }
@@ -283,6 +634,77 @@ const layout = {
   }
   @media (prefers-reduced-motion: reduce) { .fs-lens, :global(.fs-veil), :global(.fs-fly) { transition: none; } }
 
-  .fs-viewerwrap { margin: -12px -14px; }
+
+
+  .fs-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  @media (max-width: 560px) { .fs-stages { gap: 5px; } .fs-stages :global(figcaption) { font-size: 7px; letter-spacing: 0.04em; } }
+  /* the map's credit is long: let it wrap */
+  :global(.op[id="fsMetro"] figcaption) { flex-wrap: wrap; row-gap: 2px; }
+
+  /* small replicas of the product for the three rule examples */
+  :global(.fs-rulestage) { font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; color: #15140f; }
+  .fs-mini { position: relative; width: 300px; height: 150px; }
+  .m-tb { position: absolute; left: 14px; top: 62px; display: flex; gap: 6px; }
+  .m-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; padding: 6px 9px; background: #fff; border: 1px solid #ddd8cc; border-radius: 7px; box-shadow: 0 1px 2px rgba(20, 18, 12, 0.06); white-space: nowrap; }
+  .m-btn.hot { border-color: #15140f; }
+  .m-ico { width: 9px; height: 9px; border: 1.5px solid #15140f; border-radius: 2px; box-shadow: inset 3px 0 0 -1.5px #15140f; }
+  .m-cursor { position: absolute; left: 70px; top: 80px; width: 0; height: 0; border-left: 9px solid #111; border-bottom: 9px solid transparent; transform: rotate(8deg); filter: drop-shadow(0 0 1px #fff); }
+  .m-tip-native { position: absolute; left: 82px; top: 100px; font: 10.5px/1.3 -apple-system, 'Segoe UI', system-ui, sans-serif; color: #000; background: #ececec; border: 1px solid #b9b9b9; padding: 2px 5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); white-space: nowrap; }
+  .m-tip-themed { position: absolute; left: 14px; top: 14px; background: #1f1d17; color: #f4f2ec; font-size: 11.5px; line-height: 1.45; font-weight: 500; padding: 7px 10px; border-radius: 8px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; }
+  .m-tip-themed::after { content: ''; position: absolute; left: 44px; bottom: -5px; width: 9px; height: 9px; background: #1f1d17; transform: rotate(45deg); }
+  .m-col { --prep: #7c5cfc; }
+  .m-col.bad { --prep: #56b4e9; }
+  .m-card { position: absolute; left: 16px; top: 52px; width: 118px; height: 78px; box-sizing: border-box; background: #fff; border: 6px solid #56b4e9; border-radius: 14px; padding: 9px 10px; display: grid; align-content: start; gap: 7px; }
+  .m-clab { display: flex; align-items: center; gap: 5px; font-size: 7.5px; font-weight: 800; letter-spacing: 0.1em; color: #387597; }
+  .m-clab i { width: 8px; height: 8px; border: 1.5px solid #387597; border-radius: 2px; }
+  .m-line { height: 4px; border-radius: 2px; background: #15140f; opacity: 0.22; }
+  .m-line.s { width: 62%; }
+  .m-matrix { position: absolute; left: 164px; top: 44px; width: 122px; height: 94px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; background: #fff; border: 1px solid #cfc9bb; border-radius: 6px; overflow: visible; }
+  .m-q { font-size: 5.5px; font-weight: 800; letter-spacing: 0.08em; color: #8a8576; padding: 4px 5px; border: 0 solid #e6e1d5; }
+  .m-q:nth-child(odd) { border-right-width: 1px; }
+  .m-q:nth-child(-n + 2) { border-bottom-width: 1px; }
+  .m-q:nth-child(n + 3) { align-self: end; }
+  .m-q.p { color: var(--prep); }
+  .m-q:nth-child(even) { text-align: right; }
+  .m-matrix .d { position: absolute; width: 9px; height: 9px; border-radius: 50%; margin: -4.5px 0 0 -4.5px; }
+  .d.act { background: #ff4d6d; } .d.mon { background: #e8a317; } .d.low { background: #a8a394; } .d.prep { background: var(--prep); }
+  /* the annotation: a marker on each surface, joined by a bar when the two colors are the same */
+  .m-dot { position: absolute; width: 11px; height: 11px; margin: -1px; border-radius: 50%; border: 2px solid #15140f; background: #fff; box-sizing: border-box; }
+  .m-dot.a { left: 41.25px; top: -7.5px; background: #56b4e9; } .m-dot.b { left: 77.25px; top: 61.3px; background: var(--prep); }
+  .m-stem { position: absolute; width: 1.5px; background: #15140f; top: 28px; z-index: 2; }
+  .m-dot { z-index: 3; }
+  .m-stem.a { left: 67px; height: 22px; } .m-stem.b { left: 245px; height: 77px; }
+  .m-bar { position: absolute; top: 28px; height: 1.5px; background: #15140f; }
+  .m-bar.full { left: 67px; width: 179.5px; }
+  .m-bar.l { left: 67px; width: 76px; } .m-bar.r { left: 170.5px; width: 76px; }
+  .m-same { position: absolute; left: 156.75px; top: 12px; transform: translate(-50%, -50%); font-size: 7.5px; font-weight: 800; letter-spacing: 0.12em; white-space: nowrap; }
+  .m-x { position: absolute; left: 156.75px; top: 28.75px; transform: translate(-50%, -52%); font-size: 15px; font-weight: 700; line-height: 1; color: #15140f; }
+  .m-spin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: center; padding: 0 12px; box-sizing: border-box; --a: #c9870c; --b: #c9870c; --c: #c9870c; }
+  .m-spin.bad { --a: #7c5cfc; --b: #6f6b5f; --c: #e8a317; }
+  .m-tile { display: grid; justify-items: center; gap: 9px; padding: 16px 4px 12px; background: #fff; border: 1px solid #ddd8cc; border-radius: 10px; font-size: 9.5px; font-weight: 600; }
+  .m-tile.dashed { border-style: dashed; border-color: #b9b3a3; background: transparent; }
+  .m-tile.dark { background: #15140f; color: #f4f2ec; border-color: #15140f; }
+  .m-ring { width: 22px; height: 22px; border-radius: 50%; border: 3px solid; border-right-color: transparent; }
+  .m-ring.a { color: var(--a); } .m-ring.b { color: var(--b); } .m-ring.c { color: var(--c); }
+  .fs-mini:global(.on) .m-ring { animation: fs-spin 0.9s linear infinite; }
+  @keyframes fs-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .fs-mini:global(.on) .m-ring { animation: none; } }
+
+  :global(.cs-cycle.fs-spec) { position: relative; inset: auto; display: grid; }
+  :global(.fs-spec .metro-card) { cursor: default; }
+  :global(.fs-oldstage) { font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; }
+  .fs-oldcard { width: 218px; padding: 9px 10px 8px; border-radius: 6px; border: 2px solid; color: #1f2937; }
+  .fs-oldcard p { margin: 0; line-height: 1.35; }
+  .fs-oldcard.s-negative { background: #fde2e2; border-color: #e05252; }
+  .fs-oldcard.s-positive { background: #dcf5e2; border-color: #3aa35b; }
+  .fs-oldcard.s-neutral { background: #eef0f3; border-color: #8a94a3; }
+  .fs-oldcard.p-probable { border-style: solid; }
+  .fs-oldcard.p-plausible { border-style: dashed; }
+  .fs-oldcard.p-possible { border-style: dotted; }
+  .fs-oldcard.i-medium p { font-size: 10.5px; }
+  .fs-oldcard.i-high p { font-size: 12.5px; }
+  .fs-oldcard.i-critical p { font-size: 14px; font-weight: 700; }
+  .fs-oldmeta { display: flex; gap: 5px; margin-top: 7px; }
+  .fs-oldmeta span { font-size: 8.5px; text-transform: capitalize; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 3px; padding: 1px 5px; color: #4b5563; }
 
 </style>

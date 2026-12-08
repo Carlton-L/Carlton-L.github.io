@@ -61,7 +61,9 @@ const { label, start = 50, sides = ['before', 'after'] } = Astro.props;
     };
     const at = (e) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
     let drag = false;
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = true; el.setPointerCapture(e.pointerId); set(at(e)); });
+    // preventDefault stops the browser from picking the picture up to drag it away, which ended the slide.
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); el.focus({ preventScroll: true }); drag = true; el.setPointerCapture(e.pointerId); set(at(e)); });
+    el.addEventListener('dragstart', (e) => e.preventDefault());
     el.addEventListener('pointermove', (e) => { if (!drag) return; e.stopPropagation(); set(at(e)); });
     el.addEventListener('pointerup', () => { drag = false; });
     el.addEventListener('pointercancel', () => { drag = false; });
@@ -77,6 +79,7 @@ const { label, start = 50, sides = ['before', 'after'] } = Astro.props;
 
 <style>
   .cmp { position: relative; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+  .cmp :global(img) { -webkit-user-drag: none; user-select: none; }
   .cmp:focus-visible { outline: 1px solid var(--signal); outline-offset: -1px; }
   .cmp-after > :global(*), .cmp-before > :global(*) { display: block; width: 100%; height: auto; }
   .cmp-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }

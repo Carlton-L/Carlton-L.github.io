@@ -7,6 +7,8 @@
 @source not '../components/react/demos/domainclaim';
 /* The Engine demo brings the prototype's own stylesheet (engine.css), loaded only in its document. */
 @source not '../components/react/demos/engine';
+/* The Futurescaper demo runs the product's own Chakra components, styled in its own document. */
+@source not '../components/react/demos/futurescaper/vendor';
 
 /* ============================================
    Display face: Red Hat Display, self-hosted (src/styles/fonts.css).

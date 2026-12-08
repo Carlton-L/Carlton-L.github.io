@@ -1,0 +1,33 @@
+---
+/**
+ * The Futurescaper demo document. The case study embeds it in a scaled frame; it is never a page
+ * to land on (noindex, left out of the sitemap).
+ *
+ * Its own document on purpose: the product's map page fills its window (100vh), listens on the
+ * window for keys, and opens its dialogs and tooltips on the document body. Chakra, Emotion and
+ * lucide load here and nowhere else on the site. Everything inside is the product's code: see
+ * src/components/react/demos/futurescaper/PORT.md.
+ */
+import FrameEntry from '../../components/react/demos/futurescaper/runtime/FrameEntry.tsx';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Futurescaper demo</title>
+    <style is:inline>
+      @font-face {
+        font-family: 'JetBrains Mono';
+        src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
+  </head>
+  <body>
+    <FrameEntry client:only="react" />
+  </body>
+</html>

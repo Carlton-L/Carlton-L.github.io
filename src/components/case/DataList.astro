@@ -1,0 +1,22 @@
+---
+/**
+ * DataList: the mono list inside a DATA card. Three kinds:
+ *
+ *   <DataList items={[['RFC 2308', 'How long a resolver keeps saying "no record".']]} />          facts: a blue key, then its line
+ *   <DataList kind="rules" items={['Waiting is never drawn as a fault.']} />                       rules: one line each, with a marker
+ *   <DataList kind="files" items={[['src/lib/claims/state.ts', 'Every state a claim can be in.']]} /> files: a path, then its line
+ *
+ * Styles: src/styles/case-study.css ("DataList").
+ */
+interface Props {
+  items: ([string, string] | string)[];
+  kind?: 'facts' | 'rules' | 'files';
+  /** An extra class, for a page's own adjustments. */
+  class?: string;
+}
+const { items, kind = 'facts', class: extra } = Astro.props;
+---
+
+<ul class:list={['cs-list', kind !== 'facts' && kind, extra]}>
+  {items.map((it) => (typeof it === 'string' ? <li><span>{it}</span></li> : <li><b>{it[0]}</b><span>{it[1]}</span></li>))}
+</ul>

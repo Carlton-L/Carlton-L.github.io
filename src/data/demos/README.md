@@ -20,7 +20,7 @@ Every demo runs fully static/offline — the rules below are non-negotiable
 
 ## File naming
 
-`<project>-<topic>.json` — e.g. `futurescaper-ocean-plastics.json`.
+`<project>-<topic>.json` — e.g. `futurescaper-agents-build.json`.
 Replay logs: `<project>-<topic>.replay.jsonl` (one `{t, event, data}` per line,
 `t` in ms from recording start; see `_shared/useReplay.js`).
 
@@ -38,4 +38,3 @@ Replay logs: `<project>-<topic>.replay.jsonl` (one `{t, event, data}` per line,
 |---|---|---|
 | `engine/smr-run.js` | `demos/engine/` (Engine workflow demo) | Hand-authored synthetic run, generated from `engine/smr-run.source.mjs` by `scripts/engine-run/build-engine-run.mjs` (see `engine/README.md`) |
 | `fast-lab-builder.js` | `demos/fast/FastLabBuilderDemo.jsx` | Hand-authored synthetic Lab Builder run: answers, draft, subject searches, board, three revision requests |
-| `futurescaper-ocean-plastics.json` | `demos/futurescaper/FuturescaperDemo.jsx` | Hand-authored synthetic futurescape (46 nodes incl. 3 actions, 5 orders, 1 DAG node) |

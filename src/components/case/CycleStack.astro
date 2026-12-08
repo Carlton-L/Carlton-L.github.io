@@ -1,0 +1,93 @@
+---
+/**
+ * CycleStack: a few variants of one thing, shown one at a time in the same place. Every direct
+ * child of the slot is a variant. They sit in one grid cell, so the stack is always the size of
+ * its frame and nothing around it moves. Stacks with the same `group` step together, which is
+ * how a before and an after show the same example at the same moment (pair them with SideBySide).
+ *
+ *   <CycleStack group="cards" caption="BEFORE · RECONSTRUCTED" labels={cards.map(readout)} fit={300} bg="#f8fafc">
+ *     {cards.map((c) => <OldCard c={c} />)}
+ *   </CycleStack>
+ *
+ * - `caption` is the fixed first line under the stack; `labels` has one second line per variant.
+ * - `fit` is the width the variants were drawn at. The stack scales them down to its own width,
+ *   and up to `maxScale` (default 1) when it is wider.
+ * - `every` is the time on each variant in ms (default 2800). The first stack of a group sets it.
+ * - `ratio` is the frame's shape (default "16 / 9"), capped at `maxH` px (default 240).
+ * It runs only while on screen. A click, Enter or Space on a stack shows the next variant in every
+ * stack of its group and restarts the timer. With reduced motion it stays on the first variant
+ * until clicked.
+ * The attribute is `data-stack`: `data-cycle` belongs to the PATCH background chips.
+ * Styles: src/styles/case-study.css ("CycleStack").
+ */
+interface Props {
+  group: string;
+  caption?: string;
+  labels?: string[];
+  fit?: number;
+  maxScale?: number;
+  every?: number;
+  ratio?: string;
+  maxH?: number;
+  bg?: string;
+  class?: string;
+}
+const { group, caption, labels = [], fit = 300, maxScale = 1, every = 2800, ratio = '16 / 9', maxH = 240, bg, class: extra } = Astro.props;
+---
+
+<figure class="cs-fig cs-cycle-fig" data-stack={group} data-every={every} data-labels={JSON.stringify(labels)}>
+  <div class:list={['cs-cycle', extra]} data-verb="NEXT" role="button" tabindex="0" aria-label="Show the next example" data-fit={fit} data-max={maxScale} style={`aspect-ratio: ${ratio}; max-height: ${maxH}px;${bg ? ` background: ${bg};` : ''}`}>
+    <slot />
+  </div>
+  {(caption || labels.length > 0) && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {labels.length > 0 && <span data-readout>{labels[0]}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<script is:inline data-astro-rerun>
+(() => {
+  // This script runs once for each stack on the page, as the parser reaches it, so a group's
+  // stacks arrive one at a time. The group's state lives on the document and each run joins it.
+  const figs = [...document.querySelectorAll('[data-stack]')].filter((f) => !f.dataset.booted);
+  if (!figs.length) return;
+  const root = document.documentElement;
+  if (!root.__csStacks || !root.__csStacks.doc || root.__csStacks.doc !== document.body) root.__csStacks = { doc: document.body, groups: {} };
+  const groups = root.__csStacks.groups;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fitOne = (st) => {
+    const z = Math.min(parseFloat(st.dataset.max) || 1, st.clientWidth / (parseFloat(st.dataset.fit) || 300));
+    if (z > 0) st.style.setProperty('--cs-z', z.toFixed(3));
+  };
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach((e) => fitOne(e.target))) : null;
+  figs.forEach((f) => {
+    f.dataset.booted = '1';
+    const st = f.querySelector('.cs-cycle');
+    fitOne(st); if (ro) ro.observe(st);
+    const g = groups[f.dataset.stack] = groups[f.dataset.stack] || { set: [], i: 0, timer: null, seen: false };
+    let labels = []; try { labels = JSON.parse(f.dataset.labels || '[]'); } catch (e) { /* no labels */ }
+    g.set.push({ fig: f, stack: st, kids: [...st.children], labels });
+    const count = () => Math.min(...g.set.map((m) => m.kids.length));
+    const show = () => g.set.forEach((m) => {
+      m.stack.dataset.live = '1';
+      m.kids.forEach((v, j) => { v.classList.toggle('on', j === g.i); if (j === g.i) v.removeAttribute('aria-hidden'); else v.setAttribute('aria-hidden', 'true'); });
+      const r = m.fig.querySelector('[data-readout]'); if (r && m.labels[g.i] != null) r.textContent = m.labels[g.i];
+    });
+    const step = () => { if (count() < 2) return; g.i = (g.i + 1) % count(); show(); };
+    const run = (on) => {
+      g.seen = on;
+      clearInterval(g.timer); g.timer = null;
+      if (on && !still && count() > 1) g.timer = setInterval(step, parseInt(g.set[0].fig.dataset.every, 10) || 2800);
+    };
+    st.addEventListener('click', () => { step(); run(g.seen); });
+    st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); run(g.seen); } });
+    show();
+    if (g.set.length === 1) {
+      const host = f.closest('.op') || f;
+      if (window.Patch && Patch.onScreen) Patch.onScreen(host, run, '100px'); else run(true);
+    } else run(g.seen);
+  });
+})();
+</script>

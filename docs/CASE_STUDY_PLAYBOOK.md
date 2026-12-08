@@ -62,6 +62,15 @@ A demo with a separate controller and viewer (GRID's app and 3D studio) uses `Li
 
 Case-study cards that repeat are components in `src/components/case/`, styled once in `src/styles/case-study.css`: `CaseTitle`, `SectionHead` (a process card's meta line, heading and line under it), `SectionBreak`, `DecisionCard`, `OwnershipMeter`, `NextCase`, and the smaller parts inside cards: `LinkChip` (the small `▸ LIVE · … ↗` link), `TagList` (grey pill tags), `FactList` (role, year, stack, context), `PhotoSlot` (a picture with a caption bar, or its dashed place before it exists), `CompareSlider` (before and after on one picture, with a line to drag) and `TriMark` (the trust triangle's small mark; its corners are always OBSERVABILITY, TRACEABILITY and STEERABILITY). Use them; don't copy their markup. Page-specific cards stay on the page.
 
+Parts for pictures, lists and pairs:
+
+- `Figure`: a picture, drawing or screenshot with a mono caption. `caption` is the left part, `note` the right; a link or a licence credit goes in the `caption` slot. `FigurePair` puts two figures next to each other inside one card.
+- `DataList`: the mono list in a DATA card. `facts` (a blue key and its line), `rules` (one line each, with a marker) or `files` (a path and its line).
+- `CompareFrame`: a `CompareSlider` with a strip above (what is compared, and RECREATION or SCREENSHOT) and a strip below (the two sides and the drag hint), flush inside a VIEW. Use it whenever a slider is the whole card.
+- `SideBySide`: wrap two operators in it and they stay in two columns in READ at every width. In PATCH it does nothing; put both in one layout row. For a before and after, or a reference and a result. What is inside has to fit half a phone.
+- `CycleStack`: a few variants of one thing in one place, one at a time. Stacks with the same `group` step together, so a before and an after show the same example at the same moment. The frame keeps its size, it pauses off screen, and with reduced motion it stays on the first variant. Give it `fit`, the width the variants were drawn at. A click on a stack shows the next variant in every stack of its group.
+- `SectionHead` takes `num` to draw the decision card's outline numeral beside a section heading. `DecisionCard` takes `kind` to change the word in its operator name (`reading_01` in place of `decision_01`). Use both when a row of numbered cards is answered by a section each, further down the page.
+
 The word a heading highlights is `<span class="sig">` (global; the signal colour). When a page needs its own spacing on a shared part, override it with `:global(.op[id="…"] .cst-meta)` and the like, never with `#id`: an id outranks READ mode's own sizes for paragraphs and headings.
 
 **Reading order.** `caseOrder` in `src/data/content.js` is the order of every case study: the homepage's seven (`homeOrder`), then the rest in the /projects page's order, then back to the start. `NextCase` reads it, so each case study's last card is a button to the next one, with that project's `teaser` under its name. A new case study goes into `caseOrder` and gets a `teaser`.

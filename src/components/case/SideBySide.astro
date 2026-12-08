@@ -1,0 +1,19 @@
+---
+/**
+ * SideBySide: two operators that stay next to each other in READ mode.
+ * In PATCH the page layout places them (put both in one row) and this wrapper does nothing.
+ * In READ, operators stack in source order; this keeps the pair in two columns at every width,
+ * down to a phone, so a before and after, or a reference and a result, still read as a pair.
+ *
+ *   <SideBySide>
+ *     <Operator id="fsOld" … />
+ *     <Operator id="fsNew" … />
+ *   </SideBySide>
+ *
+ * Whatever is inside has to fit half a phone: a picture, or a CycleStack, which scales its
+ * content. On a phone the two headers are cut short and lose their type badge.
+ * Styles: src/styles/case-study.css ("SideBySide").
+ */
+---
+
+<div class="cs-side"><slot /></div>

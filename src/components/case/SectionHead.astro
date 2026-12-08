@@ -8,15 +8,32 @@
  *     The subject page is a <span class="sig">portal</span>
  *   </SectionHead>
  *
+ * `num` draws the DecisionCard's outline numeral at the top right, for a section that answers a
+ * numbered card further up the page:
+ *
+ *   <SectionHead num={2}>Follow one <span class="sig">path</span></SectionHead>
+ *
  * Styles: src/styles/case-study.css ("SectionHead").
  */
 interface Props {
   meta?: string;
   sub?: string;
+  num?: number;
 }
-const { meta, sub } = Astro.props;
+const { meta, sub, num } = Astro.props;
 ---
 
-{meta && <p class="cst-meta">{meta}</p>}
-<h2 class="csh"><slot /></h2>
-{sub && <p class="cst-sub">{sub}</p>}
+{num != null ? (
+  <div class="cs-dec cs-numhead">
+    <span class="cs-dnum" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+    {meta && <p class="cst-meta">{meta}</p>}
+    <h2 class="csh"><slot /></h2>
+    {sub && <p class="cst-sub">{sub}</p>}
+  </div>
+) : (
+  <Fragment>
+    {meta && <p class="cst-meta">{meta}</p>}
+    <h2 class="csh"><slot /></h2>
+    {sub && <p class="cst-sub">{sub}</p>}
+  </Fragment>
+)}

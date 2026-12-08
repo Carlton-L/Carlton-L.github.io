@@ -29,6 +29,9 @@ import LinkChip from '../../components/case/LinkChip.astro';
 import ViewSlot from '../../components/ViewSlot.astro';
 import PatchField from '../../components/PatchField.astro';
 import GithubButton from '../../components/GithubButton.astro';
+import DataList from '../../components/case/DataList.astro';
+import Figure from '../../components/case/Figure.astro';
+import FigurePair from '../../components/case/FigurePair.astro';
 import CodeExcerpt from '../../components/case/CodeExcerpt.astro';
 import SignInHero from '../../components/react/demos/domainclaim/SignInHero.jsx';
 import FailureView from '../../components/react/demos/domainclaim/FailureView.jsx';
@@ -180,11 +183,7 @@ const unionExcerpt = `export type FailureReason =
     </Operator>
 
     <Operator id="dcRsrch" name="research_in" type="data" area="rsrch">
-      <ul class="dc-list">
-        {research.map(([k, v]) => (
-          <li><b>{k}</b><span>{v}</span></li>
-        ))}
-      </ul>
+      <DataList items={research} />
     </Operator>
 
     <DecisionCard id="dcD1" area="d1" num={1} slug="ask_the_source" title="Ask the source">
@@ -226,9 +225,7 @@ const unionExcerpt = `export type FailureReason =
     </Operator>
 
     <Operator id="dcRules" name="rules_out" type="data" area="rules">
-      <ul class="dc-list dc-rules">
-        {rules.map((r) => <li><span>{r}</span></li>)}
-      </ul>
+      <DataList kind="rules" items={rules} />
     </Operator>
 
     <SectionBreak id="dcBr2" area="br2" num={2} label="THE CODE" />
@@ -241,11 +238,7 @@ const unionExcerpt = `export type FailureReason =
     </Operator>
 
     <Operator id="dcFiles" name="read_first" type="data" area="files">
-      <ul class="dc-list dc-files">
-        {files.map(([f, v]) => (
-          <li><b>{f}</b><span>{v}</span></li>
-        ))}
-      </ul>
+      <DataList kind="files" items={files} />
       <GithubButton repo="Carlton-L/domainclaim" block class="dc-gh" />
     </Operator>
 
@@ -259,10 +252,9 @@ const unionExcerpt = `export type FailureReason =
 
     <!-- the first pass: its claim screen, from the old README -->
     <Operator id="dcBefore" name="before · first_pass" type="view" area="bfr" maxw={420}>
-      <figure class="dc-shot">
+      <Figure caption="FIRST PASS · THE CHECK AS A LIST OF STEPS">
         <img src="/images/projects/domainclaim/first-pass.webp" alt="The first pass of the claim screen: the five steps as a list, with the failing step open to show the value found, the value to use, and why they differ" width="1200" height="1024" loading="lazy" decoding="async" />
-        <figcaption><span>FIRST PASS · THE CHECK AS A LIST OF STEPS</span></figcaption>
-      </figure>
+      </Figure>
     </Operator>
 
     <Operator id="dcCpt" name="concepts · 01_02_03" type="view" area="cpt" maxw={900}>
@@ -275,29 +267,24 @@ const unionExcerpt = `export type FailureReason =
           ))}
         </div>
         {concepts.map((c, i) => (
-          <figure class="dc-shot" data-cpt-panel={c.n} hidden={i !== 0}>
+          <Figure caption={i === 1 ? 'PICKED' : 'NOT PICKED'} data-cpt-panel={c.n} hidden={i !== 0}>
             <img src={`/images/projects/domainclaim/${c.img}.webp`} alt={`Concept ${c.n}, ${c.label.toLowerCase()}: the claim screen at desktop width`} width="1440" height="900" loading="lazy" decoding="async" />
-            <figcaption>
-              <span>{i === 1 ? 'PICKED' : 'NOT PICKED'}</span>
-              <a href={`/projects/domainclaim/proto/${c.file}`} target="_blank" rel="noopener">OPEN THE PROTOTYPE ↗</a>
-            </figcaption>
-          </figure>
+            <a href={`/projects/domainclaim/proto/${c.file}`} target="_blank" rel="noopener" slot="caption">OPEN THE PROTOTYPE ↗</a>
+          </Figure>
         ))}
       </div>
     </Operator>
 
     <Operator id="dcMiss" name="txt · one_change_at_a_time" type="txt" area="miss">
       {cs['One change at a time'].map((p) => <p class="cs-p">{p}</p>)}
-      <div class="dc-pair">
-        <figure>
+      <FigurePair spaced>
+        <Figure caption="04 · EVERYTHING AT ONCE">
           <img src="/images/projects/domainclaim/proto-04.webp" alt="Prototype 04: every change applied at once, with collapsed cards and a pin button" width="1440" height="900" loading="lazy" decoding="async" />
-          <figcaption>04 · EVERYTHING AT ONCE</figcaption>
-        </figure>
-        <figure>
+        </Figure>
+        <Figure caption="05 · BACK TO 02, ONE CHANGE">
           <img src="/images/projects/domainclaim/proto-05.webp" alt="Prototype 05: restarted from the timeline, one change" width="1440" height="900" loading="lazy" decoding="async" />
-          <figcaption>05 · BACK TO 02, ONE CHANGE</figcaption>
-        </figure>
-      </div>
+        </Figure>
+      </FigurePair>
     </Operator>
 
     <!-- OUT -->
@@ -330,19 +317,11 @@ const unionExcerpt = `export type FailureReason =
   .dc-lede { margin-top: 12px; max-width: 52ch; }
 
 
-  .dc-list + :global(.dc-gh) { margin-top: 14px; }
+  :global(.cs-list) + :global(.dc-gh) { margin-top: 14px; }
 
 
   .dc-viewerwrap { margin: -12px -14px; }
 
-  .dc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-family: var(--font-mono); font-size: 10px; line-height: 1.55; }
-  .dc-list li { display: grid; gap: 2px; }
-  .dc-list b { color: var(--data, #56b4e9); font-weight: 500; letter-spacing: 0.02em; }
-  .dc-list span { color: var(--text-muted); }
-  .dc-rules li { grid-template-columns: 10px 1fr; }
-  .dc-rules li::before { content: '▸'; color: var(--signal-dim); }
-  .dc-rules span { color: var(--text); }
-  .dc-files b { color: var(--text); overflow-wrap: anywhere; }
 
 
   .dc-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -354,16 +333,6 @@ const unionExcerpt = `export type FailureReason =
   .dc-tab:hover { border-color: var(--signal); }
   .dc-tab:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .dc-tab[aria-selected='true'] { background: rgba(61, 255, 136, 0.12); border-color: var(--signal); color: var(--text); }
-  .dc-shot { margin: 0; }
-  .dc-shot img, .dc-pair img { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: 3px; background: #0a0a0b; }
-  .dc-shot figcaption, .dc-pair figcaption {
-    display: flex; justify-content: space-between; gap: 10px; margin-top: 6px;
-    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--text-dim);
-  }
-  .dc-shot figcaption a { color: var(--signal); text-decoration: none; }
-  .dc-shot figcaption a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .dc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .dc-pair figure { margin: 0; }
 
 
 </style>

@@ -1,0 +1,22 @@
+{
+  "source": "futurescaper/frontend",
+  "entries": [
+    "src/components/FuturescapeMap.tsx",
+    "src/theme/index.ts",
+    "src/context/AuthContext.tsx",
+    "src/context/ReportSession.tsx",
+    "src/components/ui/Toast.tsx"
+  ],
+  "include": [
+    "src/index.css",
+    "src/components/nodes/draftState.ts"
+  ],
+  "seams": {
+    "react-router-dom": "shims/router.tsx",
+    "../data/subjects": "shims/subjects.ts",
+    "../data/gallery": "shims/gallery.ts",
+    "./Turnstile": "shims/turnstile.tsx",
+    "./ExportPanel": "shims/export-panel.tsx",
+    "./AccountButton": "shims/account-button.tsx"
+  }
+}

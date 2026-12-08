@@ -71,7 +71,7 @@ By styling system:
 
 | Source | Method | Precedent |
 |---|---|---|
-| React (Next.js, Vite, CRA) | Verbatim components; framework shims; data seam at the API client | Futurescaper `HeroMap`, `layout.js`; DomainClaim |
+| React (Next.js, Vite, CRA) | Verbatim components; framework shims; data seam at the API client | Futurescaper; DomainClaim |
 | Next.js server components | Only the client subtree comes across; what the server rendered becomes fixtures in the same DTO | DomainClaim's rebuild made this unnecessary (screens are all client) |
 | Vue, Svelte, Solid | Astro's own integrations run them as islands; same method | none yet |
 | Frameworks Astro can't host (Angular and others) | The product's own build emits a custom element with fixtures baked in; the island mounts the element | none yet |
@@ -110,6 +110,17 @@ By styling system:
 - **Seam modules the product imports.** When a seam re-exports a vendored module, list that module
   as an entry in `port.json`, or the sync drops it and its imports.
 
+- **Imports only for types.** esbuild drops an import that only brings types, so the sync never
+  sees the file. Astro's TypeScript settings keep the import, and the build then fails on it. List
+  the file under `include` in `port.json`. Futurescaper's `draftState.ts`.
+- **A product with relative imports.** With no path alias, a seam is matched on the import as
+  written (`./Turnstile`). That holds while the import is written one way in the product.
+- **Jobs and event streams.** A backend that accepts a job and streams its result needs two
+  stand-ins: `fetch` for the POST and `EventSource` for the stream. Keep the protocol, so the
+  product's own client reads both. Futurescaper's `runtime/api.ts`.
+- **Fonts in the product's stylesheet.** A stylesheet that loads fonts the site can't host is
+  attached as text with only those rules removed. The file in `vendor/` stays as shipped.
+
 ## Tooling (site repo)
 
 - `src/components/react/demos/ports.mjs`: one Vite plugin for every port. It reads each
@@ -138,3 +149,16 @@ By styling system:
 - **Result:** 86 vendored files, 11 seams, zero edits. The demo document ships about 96 KB gz of its
   own plus React. Every demo name plays its real script, including held-by-another (seeded with a
   second account) and the check limit.
+
+## Futurescaper, applied
+
+- **Entries:** the map page component (`FuturescapeMap`), the theme, and the three providers the
+  product's root wraps it in.
+- **Seams (6):** the router, two data catalogs, the captcha, the export panel and the account
+  button. The network is not a module seam: `fetch` and `EventSource` are answered in the page.
+- **Where it runs:** its own document, `/demos/futurescaper/`, the only page that loads Chakra,
+  Emotion and lucide.
+- **Data:** one recorded build and one recorded Balance run, in the product's own shape, answered
+  call by call so the product's own build code makes the map.
+- **Label:** LIVE.
+- **Result:** 85 vendored files, 6 seams, zero edits. Detail: `demos/futurescaper/PORT.md`.

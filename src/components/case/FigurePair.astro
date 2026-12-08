@@ -1,0 +1,22 @@
+---
+/**
+ * FigurePair: two Figures next to each other inside one card.
+ *
+ *   <FigurePair spaced>
+ *     <Figure caption="04 · EVERYTHING AT ONCE"><img … /></Figure>
+ *     <Figure caption="05 · BACK TO 02, ONE CHANGE"><img … /></Figure>
+ *   </FigurePair>
+ *
+ * `spaced` adds the 12px gap above it, for a pair that follows a paragraph. `cols` sets the two
+ * widths when the pictures aren't the same shape, for example cols="1.5fr 1fr".
+ * To keep two whole operators next to each other in READ mode, use SideBySide.
+ * Styles: src/styles/case-study.css ("Figure").
+ */
+interface Props {
+  spaced?: boolean;
+  cols?: string;
+}
+const { spaced = false, cols } = Astro.props;
+---
+
+<div class:list={['cs-figpair', spaced && 'spaced']} style={cols ? `grid-template-columns: ${cols}` : undefined}><slot /></div>
