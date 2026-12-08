@@ -1,0 +1,768 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+@font-face {
+  font-family: 'TT Norms Pro Normal';
+  src: url('./assets/TT_Norms_Pro_Normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TT Norms Pro Compact';
+  src: url('./assets/TT_Norms_Pro_Compact_Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --node-overlay: 255,255,255;
+  --node-overlay-inv: 0,0,0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--chakra-colors-border-muted, #d1d5db);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--chakra-colors-fg-muted, #9ca3af);
+}
+
+.react-flow__node {
+  cursor: pointer;
+}
+
+.react-flow__handle {
+  opacity: 0;
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  min-height: 8px !important;
+  background: var(--chakra-colors-palette-ink-muted) !important;
+}
+
+.react-flow__handle.seed-handle {
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  min-height: 12px !important;
+}
+
+.react-flow__node:hover .react-flow__handle {
+  opacity: 0.5;
+}
+
+.react-flow__edge-path {
+  transition: stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  opacity: 0.85 !important;
+}
+
+.react-flow__edge .react-flow__arrowhead {
+  fill: currentColor;
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: 5;
+  animation: dash 0.5s linear infinite;
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -10; }
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__controls {
+  background: var(--chakra-colors-palette-white) !important;
+  border: 1px solid var(--chakra-colors-palette-paper-edge) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+}
+.react-flow__controls-button {
+  background: var(--chakra-colors-palette-white) !important;
+  border-color: var(--chakra-colors-palette-paper-edge) !important;
+  fill: var(--chakra-colors-palette-ink-secondary) !important;
+}
+.react-flow__controls-button:hover {
+  background: #f5f5f5 !important;
+}
+
+.react-flow__minimap {
+  background: var(--chakra-colors-palette-white) !important;
+  border: 1px solid var(--chakra-colors-palette-paper-edge) !important;
+  border-radius: 8px !important;
+}
+
+.react-flow__edges {
+  z-index: 0 !important;
+}
+.react-flow__nodes {
+  z-index: 1 !important;
+}
+
+/* z-index: auto keeps .react-flow__nodes from making a stacking context, so each node's own z-index competes with the edges. */
+.has-focus-path .react-flow__edges {
+  z-index: 2 !important;
+}
+.has-focus-path .react-flow__nodes {
+  z-index: auto !important;
+}
+
+.consequence-node {
+  transition: box-shadow 0.2s ease;
+}
+
+.consequence-node:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.consequence-node:has(.node-action-toolbar) {
+  transform: none !important;
+}
+
+.consequence-card {
+  position: relative;
+  border-radius: 20px;
+  box-shadow: 1px 12px 25px rgba(0, 0, 0, 0.6);
+  overflow: visible;
+}
+
+.consequence-card::before {
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  z-index: 0;
+  border: 2px solid transparent;
+  background: linear-gradient(
+    45deg,
+    #232228 0%,
+    #232228 40%,
+    var(--cat-color, #333) 100%
+  ) border-box;
+  -webkit-mask: linear-gradient(var(--chakra-colors-palette-white) 0 0) padding-box,
+                linear-gradient(var(--chakra-colors-palette-white) 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.consequence-card.card-selected::before {
+  border: 2px solid var(--cat-color, #3b82f6);
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.consequence-card .card-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.consequence-card .cat-icon-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  z-index: 0;
+  border: 2px solid var(--cat-color, rgba(255,255,255,0.15));
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--cat-color, #888);
+}
+
+.consequence-card::before {
+  border-color: var(--cat-color, var(--chakra-colors-palette-paper-edge));
+  border-width: 1px;
+  background: linear-gradient(
+    45deg,
+    var(--chakra-colors-palette-white),
+    var(--chakra-colors-palette-white),
+    var(--chakra-colors-palette-white),
+    var(--chakra-colors-palette-white),
+    var(--cat-color, var(--chakra-colors-palette-paper-edge))
+  ) border-box;
+}
+
+.idea-tag-wrap { position: relative; }
+
+.idea-tag {
+  position: relative;
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(60, 60, 68, 0.55), rgba(20, 19, 24, 0.6));
+  backdrop-filter: blur(7px) saturate(120%);
+  -webkit-backdrop-filter: blur(7px) saturate(120%);
+  /* overflow: hidden clips children, so the capsule, diamond, handles and toolbar sit on .idea-tag-wrap. */
+  overflow: hidden;
+}
+.idea-cap {
+  position: absolute;
+  top: -18px;
+  left: 14px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--chakra-colors-palette-amber500);
+  border-radius: 15px;
+  padding: 0 14px 0 3px;
+  color: var(--chakra-colors-palette-on-amber);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.25);
+  z-index: 5;
+  pointer-events: none;
+}
+.idea-cap-lobe {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--chakra-colors-palette-white);
+  color: var(--chakra-colors-palette-amber-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.idea-cap-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.idea-tag .i-inner {
+  padding: 16px 16px 4px;
+}
+.idea-tag .i-title {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--chakra-colors-palette-white);
+}
+.idea-tag .i-body {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 6px;
+}
+.idea-tag .i-stub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 16px 13px;
+}
+.idea-tag .i-stub-lab {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.idea-tag .i-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.idea-tag .i-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.25);
+}
+.idea-tag .i-dots i.on { background: var(--chakra-colors-palette-amber500); }
+.idea-tag .i-dots .i-stub-lab { margin-left: 4px; color: rgba(255, 255, 255, 0.6); }
+
+.idea-tab .idea-tab-flag {
+  position: absolute;
+  top: -18px;
+  left: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--chakra-colors-palette-amber500);
+  color: var(--chakra-colors-palette-on-amber);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px 7px;
+  border-radius: 7px 7px 0 0;
+  z-index: 4;
+}
+.idea-tab .idea-tab-body {
+  padding: 14px 15px 4px;
+}
+.idea-tab .i-title {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--chakra-colors-palette-white);
+}
+.idea-tab .i-body {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 6px;
+}
+.idea-tab .i-stub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 16px 13px;
+}
+.idea-tab .i-stub-lab {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.idea-tab .i-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.idea-tab .i-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.25);
+}
+.idea-tab .i-dots i.on { background: var(--chakra-colors-palette-amber500); }
+.idea-tab .i-dots .i-stub-lab { margin-left: 4px; color: rgba(255, 255, 255, 0.6); }
+
+.idea-conn {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: var(--chakra-colors-palette-amber500);
+  border: 2px solid var(--chakra-colors-palette-ink);
+  border-radius: 2px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.conn-origin {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--chakra-colors-palette-ink);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.metro-station {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--chakra-colors-palette-white);
+  border: 5px solid var(--chakra-colors-palette-ink-muted);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.draft-input {
+  width: 100%;
+  border: 1px solid var(--chakra-colors-palette-paper-edge);
+  background: var(--chakra-colors-palette-paper-card);
+  border-radius: 9px;
+  font-family: inherit;
+  color: var(--chakra-colors-palette-ink);
+  outline: none;
+  padding: 9px 10px;
+  resize: none;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.draft-input:focus { border-color: var(--chakra-colors-palette-link); box-shadow: 0 0 0 3px rgba(11,91,166,0.18); }
+.draft-title {
+  width: 100%;
+  border: 1px solid var(--chakra-colors-palette-paper-edge);
+  background: var(--chakra-colors-palette-white);
+  border-radius: 8px;
+  font-family: inherit;
+  color: var(--chakra-colors-palette-ink);
+  outline: none;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.draft-title:focus { border-color: var(--chakra-colors-palette-link); box-shadow: 0 0 0 3px rgba(11,91,166,0.18); }
+.draft-lbl {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chakra-colors-palette-ink-secondary);
+  margin: 0 0 5px;
+}
+.draft-opt {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--chakra-colors-palette-paper-edge);
+  background: #F6F4EE;
+  color: var(--chakra-colors-palette-ink-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+  transition: all 0.12s;
+}
+.draft-opt:hover { border-color: #cdc7b8; }
+
+/* design: DR-20261128-map-encoding */
+.metro-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: visible;
+  padding: 8px 0;
+}
+
+.metro-card .metro-inner {
+  position: relative;
+  z-index: 1;
+  background: var(--chakra-colors-palette-white);
+  border-radius: 13px;
+  margin: 0 10px;
+  overflow: hidden;
+}
+
+.metro-card .fa-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 0;
+}
+/* design: DR-20261130-ai-cards-marked */
+.metro-card .fa-ai {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 14px;
+}
+.metro-card .fa-head-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.metro-card .metro-body {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--chakra-colors-palette-ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 500;
+  padding: 12px 48px 12px 14px;
+}
+.metro-card .simp-sent-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  margin-top: -1px;
+}
+.metro-card .simp-sent-mark {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.15;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.metro-card .fa-metrics {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid #F0EEE8;
+  padding: 7px 14px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #6B675E;
+  letter-spacing: 0.01em;
+}
+.metro-card .fa-metrics span {
+  white-space: nowrap;
+}
+.metro-card .fa-metrics .sep {
+  opacity: 0.35;
+}
+.metro-card .fa-metrics .fa-imp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* design: DR-20261128-critical-glow */
+@keyframes critpulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--chakra-colors-palette-amber600) 60%, transparent), 0 0 12px 2px color-mix(in srgb, var(--chakra-colors-palette-amber600) 34%, transparent); }
+  50%      { box-shadow: 0 0 0 5px color-mix(in srgb, var(--chakra-colors-palette-amber600) 32%, transparent), 0 0 24px 8px color-mix(in srgb, var(--chakra-colors-palette-amber600) 58%, transparent); }
+}
+/* A box-shadow animation on the card itself would override its inline box-shadow, so the aura runs on ::after. */
+.metro-card.lvl-critical::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 22px;
+  pointer-events: none;
+  z-index: -1;
+  animation: critpulse 1.8s ease-in-out infinite;
+}
+.metro-card .metro-flag {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--chakra-colors-palette-amber600);
+  color: var(--chakra-colors-palette-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .metro-card.lvl-critical::after {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--chakra-colors-palette-amber600) 55%, transparent), 0 0 14px 3px color-mix(in srgb, var(--chakra-colors-palette-amber600) 34%, transparent);
+  }
+}
+
+.focus-animating .react-flow__node {
+  transition: transform 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.focus-animating .react-flow__edge-path {
+  transition: d 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.unfocus-animating .react-flow__node {
+  transition: transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.unfocus-animating .react-flow__edge-path {
+  transition: d 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.consequence-node.focus-dimmed > *:not(.react-flow__handle) {
+  opacity: 0.25;
+  transition: opacity 400ms ease;
+}
+.consequence-node:not(.focus-dimmed) > *:not(.react-flow__handle) {
+  transition: opacity 300ms ease;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 1; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+.generating-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: inherit;
+  animation: pulse-ring 1.5s ease-out infinite;
+  z-index: -1;
+}
+
+@keyframes newExpandGlow {
+  0%, 100% { box-shadow: 0 0 8px 2px rgba(214, 158, 46, 0.3); }
+  50% { box-shadow: 0 0 18px 6px rgba(214, 158, 46, 0.5); }
+}
+
+.newly-expanded-glow {
+  animation: newExpandGlow 2s ease-in-out infinite;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.3s ease-out forwards;
+}
+
+@keyframes toolbarSlideIn {
+  0% {
+    transform: translateX(-50%) translateY(-4px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+.node-action-toolbar {
+  animation: toolbarSlideIn 0.15s ease-out forwards;
+}
+
+@keyframes actionBtnPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.node-action-btn {
+  animation: actionBtnPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  opacity: 0;
+}
+
+.action-btn-hoverable:hover .action-btn-tooltip {
+  opacity: 1 !important;
+}
+
+.share-link-wrapper:hover .share-link-tooltip {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+@keyframes nodeExpand {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 200px; }
+}
+
+.node-expanded-meta {
+  animation: nodeExpand 0.25s ease-out forwards;
+  overflow: hidden;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.simplified-view .metro-card .fa-head,
+.simplified-view .metro-card .fa-metrics {
+  display: none;
+}
+.simplified-view .metro-card .metro-body {
+  padding: 10px 44px 11px 14px;
+}
+.simplified-view .metro-card .simp-sent-mark svg {
+  width: 52px;
+  height: 52px;
+}
+
+.simplified-view .idea-tag .i-stub,
+.simplified-view .idea-tab .i-stub {
+  display: none;
+}
+
+@keyframes report-progress-grow { 0% { width: 20%; } 50% { width: 78%; } 100% { width: 20%; } }
+.report-progress-bar { animation: report-progress-grow 1.6s ease-in-out infinite; }
+
+
+.simplified-view .node-source-tab .nst-full { display: none !important; }
+.simplified-view .node-source-tab .nst-mini { display: inline-flex !important; }
+
+@keyframes arrange-undo-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.arrange-undo-toast { animation: arrange-undo-in 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+@media (prefers-reduced-motion: reduce) {
+  .arrange-undo-toast { animation: none; }
+}
