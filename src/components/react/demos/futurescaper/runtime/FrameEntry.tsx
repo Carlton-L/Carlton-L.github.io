@@ -18,6 +18,14 @@ import { installApi, onBuildDone } from './api';
 
 installApi();
 
+// The report card starts as its pill, so the map has the corner. The product reads this key when
+// the map mounts, and writes it when the visitor opens or closes the card.
+try {
+  sessionStorage.setItem('fs:reportCardCollapsed', '1');
+} catch {
+  // sessionStorage throws when storage is blocked; the card then starts open.
+}
+
 // The product's "fit view" control. Pressed once when the map is whole, so the window shows all of it.
 const fitView = () => document.querySelector<HTMLButtonElement>('.react-flow__controls-fitview')?.click();
 onBuildDone(fitView);
