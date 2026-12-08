@@ -11,7 +11,9 @@ const USAGE = {
   tier: 'anonymous',
   maps_used: 0,
   maps_limit: 3,
-  reports_used: 0,
+  // No report in the demo: the day's one report reads as used, so the product shows its own
+  // "limit reached" note on the report card and never calls for one.
+  reports_used: 1,
   reports_limit: 1,
   nodes_used: 0,
   nodes_limit: 200,

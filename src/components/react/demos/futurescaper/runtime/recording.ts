@@ -13,6 +13,9 @@ const isAction = (c: Card) => c.nodeType === 'action';
 /** The scenario and settings the run was recorded with. */
 export const scenario = { input: build.input, generationConfig: build.generationConfig };
 
+/** The finished build, for a visitor who asked for less motion: the map appears whole. */
+export const finished = { input: build.input, consequences: build.consequences };
+
 /** POST /generate: the first-order consequences. */
 export function firstOrder(count?: number) {
   const cards = built.filter((c) => c.order === 1 && !isAction(c));

@@ -4,7 +4,7 @@
  * Rendered on the server only (no client directive), for the case study's before/after pair.
  */
 import './futurescaper.css';
-import { CAT, SENT_COLOR, CAT_ICON, SENT_MARK, SIGNAL, TRIANGLE, Svg, cap, impLabel } from './FuturescaperDemo.jsx';
+import { CAT, SENT_COLOR, CAT_ICON, SENT_MARK, SIGNAL, TRIANGLE, Svg, cap, impLabel } from './card-parts.jsx';
 
 export default function CardSpecimen({ c }) {
   const cat = CAT[c.category];

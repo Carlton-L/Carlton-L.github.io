@@ -1,0 +1,14 @@
+/* The case study's side of the live map (FuturescaperView.jsx): the play cover and the wake cover. */
+.fsv { position: relative; }
+.fsv .pframe, .fsv .pframe-frame { background: #f4f1ea; }
+.fsv-cover { position: absolute; inset: 0; margin: 0; border: 0; padding: 0; }
+.fsv-start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #f4f1ea; }
+.fsv-play { display: inline-flex; align-items: center; gap: 9px; padding: 11px 18px; border: 1px solid var(--signal); border-radius: 3px; background: #15140f; color: var(--signal); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; cursor: pointer; }
+.fsv-play svg { width: 11px; height: 11px; fill: currentColor; }
+.fsv-play:hover, .fsv-play:focus-visible { background: var(--signal); color: #15140f; outline: none; }
+.fsv-note { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: #6b665c; text-align: center; padding: 0 16px; }
+.fsv-wake { display: flex; align-items: flex-end; justify-content: center; background: transparent; cursor: pointer; }
+.fsv-hint { margin-bottom: 12px; padding: 5px 9px; border: 1px solid var(--signal); border-radius: 3px; background: #15140f; color: var(--signal); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; opacity: 0; transition: opacity 0.2s ease; }
+.fsv-wake:hover .fsv-hint, .fsv-wake:focus-visible .fsv-hint { opacity: 1; }
+@media (hover: none) { .fsv-hint { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fsv-hint { transition: none; } }

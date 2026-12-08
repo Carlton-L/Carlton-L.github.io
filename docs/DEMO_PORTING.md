@@ -71,7 +71,7 @@ By styling system:
 
 | Source | Method | Precedent |
 |---|---|---|
-| React (Next.js, Vite, CRA) | Verbatim components; framework shims; data seam at the API client | Futurescaper `HeroMap`, `layout.js`; DomainClaim |
+| React (Next.js, Vite, CRA) | Verbatim components; framework shims; data seam at the API client | Futurescaper; DomainClaim |
 | Next.js server components | Only the client subtree comes across; what the server rendered becomes fixtures in the same DTO | DomainClaim's rebuild made this unnecessary (screens are all client) |
 | Vue, Svelte, Solid | Astro's own integrations run them as islands; same method | none yet |
 | Frameworks Astro can't host (Angular and others) | The product's own build emits a custom element with fixtures baked in; the island mounts the element | none yet |

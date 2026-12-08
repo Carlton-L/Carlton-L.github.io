@@ -14,7 +14,8 @@ what was replaced, and why. The method is written up in `docs/DEMO_PORTING.md`.
 | `shims/` | One module per seam. |
 | `runtime/` | Glue: the demo document's root and its in-page network. |
 | `src/pages/demos/futurescaper.astro` | The demo document the case study's frame loads. |
-| `HeroMap.jsx`, `CardSpecimen.jsx`, `FuturescaperDemo.jsx`, `layout.js` | The case study's older, hand-built pieces. The last two go when the port is mounted. |
+| `FuturescaperView.jsx`, `futurescaper-view.css` | The case study's side: the frame, the Play button and the cover that keeps the map from taking the page's scroll. |
+| `HeroMap.jsx`, `CardSpecimen.jsx`, `card-parts.jsx`, `liveMapData.js`, `futurescaper.css` | Hand-made drawings for the top of the case study. They sit on the page itself, so they don't use the product's Chakra components. |
 
 ## Why a document of its own
 
@@ -57,8 +58,11 @@ seam a longer path here.
   to make and where each card goes. A Balance call for a dimension the recording did not balance
   gets an empty list, so nothing is added for it. Each answer waits 0.6 to 1 second, which makes
   the build take about 8 seconds, as the recording did.
-- An endpoint the demo doesn't answer (the report, for now) gets a 503, which the product shows
-  as an error.
+- The report is not in the demo. The usage answer says the day's one report is used, so the
+  product shows its own "limit reached" card and never asks for one. Its Sign in button does
+  nothing here. Any other endpoint gets a 503.
+- Opened by itself the document builds at once. In the case study (`?start=wait`) it waits for
+  the Play button. With reduced motion it shows the recorded map whole.
 - `runtime/FrameEntry.tsx` mirrors the product's `main.tsx` and `App.tsx`: the same providers in
   the same order around `FuturescapeMap`. It attaches the product's `index.css` as shipped, minus
   three font rules: the Google Fonts import (the site hosts JetBrains Mono itself, one weight) and

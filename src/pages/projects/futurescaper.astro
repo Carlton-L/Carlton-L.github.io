@@ -35,7 +35,7 @@ import FigurePair from '../../components/case/FigurePair.astro';
 import ViewSlot from '../../components/ViewSlot.astro';
 import PatchField from '../../components/PatchField.astro';
 import CardSpecimen from '../../components/react/demos/futurescaper/CardSpecimen.jsx';
-import FuturescaperDemo from '../../components/react/demos/futurescaper/FuturescaperDemo.jsx';
+import FuturescaperView from '../../components/react/demos/futurescaper/FuturescaperView.jsx';
 import HeroMap from '../../components/react/demos/futurescaper/HeroMap.jsx';
 import { projects } from '../../data/content.js';
 import { getCreativeWorkJsonLd, getBreadcrumbJsonLd } from '../../lib/seo.js';
@@ -103,7 +103,7 @@ const layout = {
     { row: ['e3:5', 'e4:6'], justify: 'center', gap: 2 },
     { row: ['br3:8'], justify: 'center', mt: 1 },
     { row: ['try:5'], justify: 'center', mt: 1 },
-    { row: ['view:10'], justify: 'center' },
+    { row: ['view:12'], justify: 'center' },
     { row: ['outc:5', 'out:4'], justify: 'between' },
   ],
 };
@@ -564,12 +564,31 @@ const stages = [
       {cs['Try it'].map((p) => <p class="cs-p">{p}</p>)}
     </Operator>
 
-    <Operator id="fsView" demo="fsView" name="futurescaper_view · AGENTS.scn" type="view" area="view" maxw={900}>
+    <Operator id="fsView" demo="fsView" name="futurescaper_view · AGENTS.scn" type="view" area="view" maxw={1100}>
       <div class="fs-viewerwrap">
-        <ViewSlot poster="COOKING VIEWER · REAL LAYOUT CODE, SYNTHETIC DATA…" bg="var(--paper)" ink="var(--ink-muted)">
-          <FuturescaperDemo client:settled={{ rootMargin: '600px' }} />
+        <ViewSlot poster="COOKING VIEWER · THE PRODUCT'S OWN MAP · EVERYTHING IS CLICKABLE…" wait="event" bg="var(--paper)" ink="var(--ink-muted)">
+          <FuturescaperView client:settled={{ rootMargin: '600px' }} />
         </ViewSlot>
       </div>
+      {/* The live map's document and scripts are only used down here. Fetch them once the page is
+          idle, so they are in the cache by the time the visitor scrolls this far. */}
+      <script is:inline data-astro-rerun>
+      (() => {
+        const warm = async () => {
+          try {
+            const html = await (await fetch('/demos/futurescaper/?start=wait')).text();
+            for (const m of html.matchAll(/(?:component-url|renderer-url)="([^"]+)"/g)) {
+              const link = document.createElement('link');
+              link.rel = 'modulepreload'; link.href = m[1];
+              document.head.appendChild(link);
+            }
+          } catch (e) { /* the frame loads them itself when it mounts */ }
+        };
+        const idle = () => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 1500));
+        if (navigator.connection && navigator.connection.saveData) return;
+        if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+      })();
+      </script>
     </Operator>
 
     <Operator id="fsOutcome" name="out · outcome" type="txt" area="outc" ports="in">
