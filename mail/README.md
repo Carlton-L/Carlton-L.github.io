@@ -9,19 +9,20 @@ not part of that build. Mail goes out through Resend (eu-west-1, domain `carlton
 
 | Route | Method | What it does |
 | --- | --- | --- |
-| `/api/contact` | POST | Contact form. Origin check, honeypot, validation (no links in `name`), suppression-list gate, then two sends: notification to Carlton (reply-to = visitor) and a receipt to the visitor (reply-to = Carlton, `List-Unsubscribe` headers). A message with a link in it gets no receipt, and its notification subject starts with `[link]`. Returns `{ ok, id, ack }`; no `ack` means no receipt was sent. |
+| `/api/contact` | POST | Contact form. Origin check, honeypot, validation (no links in `name`), Turnstile check, suppression-list gate, then two sends: notification to Carlton (reply-to = visitor) and a receipt to the visitor (reply-to = Carlton, `List-Unsubscribe` headers). A message with a link in it gets no receipt, and its notification subject starts with `[link]`. Returns `{ ok, id, ack }`; no `ack` means no receipt was sent. |
 | `/api/status` | GET `?id=` | Proxies `emails.get(id)` and returns only `{ last_event }`, so the form can show whether the receipt was accepted or bounced. |
 | `/api/webhook` | POST | Resend event receiver. Verifies the Svix signature over the raw body, logs one JSON line per event, and emails Carlton when a receipt bounces or is reported as spam. |
 | `/api/unsubscribe` | GET / POST `?t=` | "This wasn't me" link in the receipt and the one-click `List-Unsubscribe-Post` target. GET only shows a confirm page; POST (the page's button, or the RFC 8058 one-click body) adds the address to the Resend suppression list. |
 | `/api/block` | GET / POST `?t=` | "Block this sender" link in Carlton's notification. GET confirms, POST blocks. Same suppression list; `/api/contact` refuses suppressed addresses with a fake 200. |
 
 `lib/` holds the shared pieces: `cors.ts` (origin allowlist, preflight), `validate.ts` (field
-rules, `hasLink`, `esc`), `unsub.ts` (HMAC tokens), `page.ts` (the SYS-op confirm/result pages), `templates.ts` (the two emails, HTML + text).
+rules, `hasLink`, `esc`), `turnstile.ts` (the bot check), `unsub.ts` (HMAC tokens), `page.ts` (the SYS-op confirm/result pages), `templates.ts` (the two emails, HTML + text).
 
 ## The flow
 
 ```
-visitor  ── POST {name,email,message,bg,field} ──▶  /api/contact
+visitor  ── POST {name,email,message,turnstile,bg,field} ──▶  /api/contact
+                                                       │  Turnstile siteverify      (gate)
                                                        │  suppressions.get(email)   (gate)
                                                        │  emails.send  notify → CONTACT_TO
                                                        │  emails.send  receipt → visitor
@@ -38,7 +39,7 @@ keys its one action off `contact-ack`.
 
 ## Env vars (Vercel → Settings → Environment Variables)
 
-See `.env.example`. `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `UNSUB_SECRET` are secrets:
+See `.env.example`. `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `UNSUB_SECRET` and `TURNSTILE_SECRET_KEY` are secrets:
 server-side only, never in the site bundle, never in git. The API key needs **Full access**
 (`emails.get` and `suppressions.*` are not covered by a sending-only key).
 
@@ -76,10 +77,10 @@ npx vercel dev               # http://localhost:3000/api/contact
 ## Smoke tests
 
 ```
-# happy path (receipt goes to the address you put in "email")
+# happy path. Needs a fresh token from the form; without one the answer is 403. (receipt goes to the address you put in "email")
 curl -i -X POST https://api.carlton.dev/api/contact \
   -H 'Origin: https://carlton.dev' -H 'Content-Type: application/json' \
-  -d '{"name":"Test","email":"carltonl@pm.me","message":"Hello from curl, ten chars+"}'
+  -d '{"turnstile":"<token>","name":"Test","email":"carltonl@pm.me","message":"Hello from curl, ten chars+"}'
 
 # Resend test addresses: delivered@resend.dev, bounced@resend.dev, complained@resend.dev
 # (a bounce on the receipt should produce a webhook log line and an alert email)
@@ -95,6 +96,17 @@ the real page, left the honeypot empty and waited 18 to 50 seconds before sendin
 receipt has no name, message, field label or image in it, and the `Receipt` type in
 `lib/templates.ts` keeps it that way. `tests/unit/contact.test.mjs` checks it.
 
+## The bot check (Turnstile)
+
+- The widget is "carlton.dev contact form" in Cloudflare, Managed mode, for `carlton.dev` and
+  `localhost`. The site key is public and lives in `contact.astro`.
+- Cloudflare's script loads when someone first focuses the form. The check runs on send. Most
+  people see nothing; if Cloudflare wants a click, a panel covers the form.
+- The server asks Cloudflare about every token, and requires the `contact` action and the
+  `carlton.dev` hostname. A token works once.
+- If Cloudflare doesn't answer, nothing is sent and the form tells the visitor to email.
+- A form on `localhost` can't send through the live API, since its token says `localhost`.
+
 ## Links in email are fetched without a click
 
 Apple Mail's link preview, Outlook Safe Links, Proofpoint and Gmail's scanners all GET
@@ -107,8 +119,7 @@ unsubscribe is a POST.
 
 - Webhook is not idempotent (Resend retries on non-2xx; a duplicate costs a duplicate log
   line and, on a bounce, a duplicate alert). A real receiver would store `svix-id`.
-- No rate limit or captcha. Both are needed before receipts go back on
-  (`AUTOREPLY_ENABLED=1`): Cloudflare Turnstile, one receipt per address per day, and an
-  hourly total.
+- No rate limit. It is needed before receipts go back on (`AUTOREPLY_ENABLED=1`): one
+  receipt per address per day, and an hourly total.
 - Hotmail/Outlook.com junks the first sends from a new domain (pure reputation; auth passes,
   mail-tester 9.5/10). Marking one as not junk moves the sender to the trusted list.
