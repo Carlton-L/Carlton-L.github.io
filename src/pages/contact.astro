@@ -100,12 +100,12 @@ const layout = {
         </label>
         <div class="ct-row">
           <button class="chip chipbtn ct-send" type="submit"><span class="ct-spin" aria-hidden="true"></span><span class="ct-send-l">▶ send</span></button>
-          <span class="ct-hint">a receipt lands in your inbox</span>
+          <span class="ct-hint">goes straight to my inbox</span>
         </div>
       </form>
       <div class="ct-done" id="ctDone" hidden>
         <p class="ct-done-h" id="ctDoneH">sent ✓</p>
-        <p class="ct-done-p ph-no-capture" id="ctDoneP">Thanks. It's in my inbox and a receipt is on its way to yours.</p>
+        <p class="ct-done-p ph-no-capture" id="ctDoneP">Thanks. It's in my inbox.</p>
         <button class="chip chipbtn" type="button" id="ctAgain">▶ send another</button>
       </div>
       </div>
@@ -197,7 +197,7 @@ receipt  reports on send
   const reset = () => {
     pollGen++; sentRows = null;
     if (doneH) doneH.textContent = 'sent ✓';
-    if (doneP) doneP.textContent = "Thanks. It's in my inbox and a receipt is on its way to yours.";
+    if (doneP) doneP.textContent = "Thanks. It's in my inbox.";
     form.reset();
     form.querySelectorAll('.ct-in').forEach((el) => el.classList.remove('bad'));
     form.classList.remove('sent');
@@ -226,7 +226,11 @@ receipt  reports on send
         if (window.track) window.track('message_sent'); // never the form's contents
         sentRows = [['state', 'sent ✓'], ['id', (j.id || '').slice(0, 8) + '…'], ['receipt', j.ack ? 'queued → ' + short(p.email) : 'off'], ['next', 'I read everything.']];
         show(sentRows);
-        if (j.ack) watchReceipt(j.ack, p.email);
+        /* no ack = no receipt was sent (receipts are off, or the message has a link in it) */
+        if (j.ack) {
+          if (doneP) doneP.textContent = "Thanks. It's in my inbox and a receipt is on its way to yours.";
+          watchReceipt(j.ack, p.email);
+        }
         /* overlay the sent panel; the form keeps its size underneath so the op (and the dither gutter behind it) never reflows */
         form.classList.add('sent');
         form.setAttribute('inert', '');
@@ -240,7 +244,7 @@ receipt  reports on send
 
   /* ---- field snapshot: one still frame of the visitor's dither field, with
           THEIR patch-bg settings, as a small PNG. Rides along with the message
-          and becomes the inline background of both emails (cid:patchbg). A
+          and becomes the VIEW card in the email I get (cid:hero). A
           port of PatchField's pass minus heat/feedback; never blocks a send. ---- */
   const PALS = [['GRN', '#233b2c', '#3dff88'], ['AMB', '#3a2c14', '#e8a317'], ['CYN', '#15303d', '#56b4e9'], ['MONO', '#26262a', '#9f9f98']];
   const NOISE = ['FBM', 'RIDGE', 'PLASMA'], DITH = ['BAYER4', 'BAYER2', 'SCAN', 'STATIC'];
@@ -299,6 +303,7 @@ receipt  reports on send
     Object.assign(p, snapshot());
     /* client-side shape check mirrors the server so most mistakes never leave the page */
     const bad = !p.name ? ['name', 'name is empty']
+      : /:\/\/|\bwww\./i.test(p.name) ? ['name', 'name has a link in it']
       : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email) ? ['email', 'email does not look valid']
       : p.message.length < 10 ? ['message', 'message needs 10+ chars (' + p.message.length + ')']
       : null;

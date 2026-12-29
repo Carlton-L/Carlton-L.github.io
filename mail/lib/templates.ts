@@ -3,15 +3,17 @@
  * (TXT / VIEW / DATA / SYS) on a #0a0a0b ground, 600px, tables + inline styles.
  *
  * Two emails share one shell:
- *   receiptHtml  → the visitor: note, their field, channels, receipt strip
+ *   receiptHtml  → the visitor: note, channels, receipt strip
  *   notifyHtml   → Carlton: the message (reply-to is the visitor), their field,
  *                  input readout, relay strip
  * Each has a plain-text twin (receiptText / notifyText) for the multipart body.
  *
+ * The receipt carries nothing the visitor sent (see Receipt below).
+ *
  * The visitor's field: the contact page renders one 600x120 frame of the
  * dither background with the visitor's own settings and sends it as base64;
- * contact.ts attaches it inline as cid:hero and viewOp() frames it as a VIEW
- * operator. No image → same-height dark box, nothing shifts.
+ * contact.ts attaches it to the notification as cid:hero and viewOp() frames it
+ * as a VIEW operator. No image → same-height dark box, nothing shifts.
  *
  * Client constraints baked in (learned the hard way, see mail/README.md):
  *   - no CSS backgrounds on cells (Outlook web drops them); art is an <img>
@@ -75,7 +77,7 @@ const channels = () =>
  *  same-height dark box so nothing shifts. */
 export const HERO_H = 120;
 const SIDE = 22, GAP = 26;
-function viewOp(who: 'your' | 'their', field: string, has: boolean) {
+function viewOp(field: string, has: boolean) {
   const [tb, tf] = TYP.view;
   const art = has
     ? `<img src="cid:hero" width="600" height="${HERO_H}" alt="" border="0" style="display:block;width:100%;height:auto;border:0;outline:0;background:${C.bg};background-color:${C.bg};color:${C.bg};" />`
@@ -84,14 +86,14 @@ function viewOp(who: 'your' | 'their', field: string, has: boolean) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="pm-op" bgcolor="${C.el}" style="border-collapse:separate;background:${C.el};background-color:${C.el};border:1px solid ${C.border};border-radius:7px;margin:0;">
   <tr><td bgcolor="${C.el}" style="padding:6px 10px;background-color:${C.el};">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td style="font-family:${F_MONO};font-size:10px;letter-spacing:1.5px;color:${C.muted};">view · ${who}_field</td>
+      <td style="font-family:${F_MONO};font-size:10px;letter-spacing:1.5px;color:${C.muted};">view · their_field</td>
       <td align="right" style="font-family:${F_MONO};font-size:9px;letter-spacing:1.5px;"><span style="display:inline-block;padding:1px 6px;border-radius:3px;background:${tb};color:${tf};font-weight:700;">VIEW</span></td>
     </tr></table>
   </td></tr>
   ${rule()}
   <tr><td bgcolor="${C.bg}" style="padding:0;font-size:0;line-height:0;background-color:${C.bg};">${art}</td></tr>
   ${rule()}
-  <tr><td bgcolor="${C.el}" style="padding:6px 10px;font-family:${F_MONO};font-size:10px;letter-spacing:1px;color:${C.dim};background-color:${C.el};">${esc(field || 'default field')} &middot; the settings ${who === 'their' ? 'they' : 'you'} left the site on</td></tr>
+  <tr><td bgcolor="${C.el}" style="padding:6px 10px;font-family:${F_MONO};font-size:10px;letter-spacing:1px;color:${C.dim};background-color:${C.el};">${esc(field || 'default field')} &middot; the settings they left the site on</td></tr>
 </table>`;
 }
 const stack = (blocks: string[]) =>
@@ -147,21 +149,26 @@ const viaResend = `sent via <a href="https://resend.com" style="color:${C.dim};t
 
 export type Ctx = { name: string; email: string; message: string; id: string; when: string; field: string; sig: string; bg: boolean; unsubUrl: string; blockUrl: string };
 
-/** Receipt → the visitor. Note first, options list, channels, receipt strip. Never echoes the message body. */
-export function receiptHtml(c: Ctx) {
-  const note = `<p style="margin:0 0 12px;font-size:17px;line-height:1.5;">Hi ${esc(c.name)},</p>
+/** What the receipt may use. The address it goes to is unproven: anyone can type a stranger's.
+ *  Bots put a link in the name field so that "Hi <name>" delivered it from this domain, so the
+ *  receipt gets no name, message, field label or image. Don't add one here. */
+export type Receipt = Pick<Ctx, 'id' | 'when' | 'sig' | 'unsubUrl'>;
+
+/** Receipt → the visitor. Note first, options list, channels, receipt strip. */
+export function receiptHtml(c: Receipt) {
+  const note = `<p style="margin:0 0 12px;font-size:17px;line-height:1.5;">Hi,</p>
 <p style="margin:0 0 12px;font-size:15px;">Your message reached me on carlton.dev. I read everything and reply to most things within a couple of days. If it&rsquo;s time-sensitive, reply to this email and it lands in the same inbox.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px;">
 ${linkRow('mailto:carlton@carlton.dev?subject=' + encodeURIComponent('Re: my message on carlton.dev'), 'Reply to add to your message', 'same thread, same inbox', c.sig)}
 ${linkRow('https://carlton.dev/carlton.vcf', 'Save my contact', 'vCard', c.sig)}
 ${linkRow(c.unsubUrl, 'This wasn&rsquo;t me', 'stops any further email to this address', C.bad, STOP)}
 </table>`;
-  const blocks = [op('txt · from_carlton', 'txt', note), viewOp('your', c.field, c.bg), channels(), statusLine(c.sig, 'receipt', '&#10003; received', c.id, c.when, '')];
+  const blocks = [op('txt · from_carlton', 'txt', note), channels(), statusLine(c.sig, 'receipt', '&#10003; received', c.id, c.when, '')];
   return shell({ preheader: 'Your message reached Carlton. Receipt inside.', sig: c.sig, blocks, footer: viaResend });
 }
 
-export function receiptText(c: Ctx) {
-  return `Hi ${c.name},\n\nYour message reached me on carlton.dev. I read everything and reply to most things within a couple of days. If it's time-sensitive, reply to this email and it lands in the same inbox.\n\nReply to add to your message: carlton@carlton.dev\nSave my contact: https://carlton.dev/carlton.vcf\nThis wasn't me (stops any further email to this address): ${c.unsubUrl}\n\nEmail    carlton@carlton.dev\nLinkedIn https://linkedin.com/in/carltonl\nWork     https://carlton.dev/projects/\n\nreceipt ${c.id.slice(0, 8)}… · ${c.when}${c.field ? ' · ' + c.field : ''}\nsent via resend · carlton.dev`;
+export function receiptText(c: Receipt) {
+  return `Hi,\n\nYour message reached me on carlton.dev. I read everything and reply to most things within a couple of days. If it's time-sensitive, reply to this email and it lands in the same inbox.\n\nReply to add to your message: carlton@carlton.dev\nSave my contact: https://carlton.dev/carlton.vcf\nThis wasn't me (stops any further email to this address): ${c.unsubUrl}\n\nEmail    carlton@carlton.dev\nLinkedIn https://linkedin.com/in/carltonl\nWork     https://carlton.dev/projects/\n\nreceipt ${c.id.slice(0, 8)}… · ${c.when}\nsent via resend · carlton.dev`;
 }
 
 /** Notification → Carlton. Message first, options list, greyed form details, relay strip. */
@@ -175,7 +182,7 @@ ${linkRow(c.blockUrl, 'Block this sender', 'they can&rsquo;t use the form again;
 </table>`;
   const blocks = [
     op('txt · message', 'txt', msg),
-    viewOp('their', c.field, c.bg),
+    viewOp(c.field, c.bg),
     op('input · send_message', 'txt', readout([['name', esc(c.name)], ['email', esc(c.email)], ['reply_to', 'set &rarr; them']], c.sig, C.muted)),
     statusLine(c.sig, 'relay', `&#10003; sent &middot; receipt ${esc(c.ackState)}`, c.id, c.when, ''),
   ];

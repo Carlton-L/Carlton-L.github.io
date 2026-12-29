@@ -19,6 +19,12 @@ const LIMITS = { name: 120, email: 254, message: 4000 } as const;
 // values inside JSON fields for the Resend SDK, but strip anyway.
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').trim();
 
+// A web address: a scheme, www., a domain with a path, or a bare domain on a common ending.
+// Email addresses are taken out first, so a signature with jane@acme.com in it isn't a link.
+const LINK = /:\/\/|\bwww\.|\b[a-z0-9-]+\.[a-z]{2,}\/|\b[a-z0-9-]+\.(com|net|org|io|dev|app|ai|ru|info|biz|xyz|top|site|online|shop|link|click)\b/i;
+const ADDRESS = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
+export const hasLink = (s: string) => s.includes('://') || LINK.test(s.replace(ADDRESS, ' '));
+
 export function validateContact(body: unknown): ValidationResult {
   if (!body || typeof body !== 'object') return { ok: false, error: 'Expected a JSON object.' };
   const b = body as Record<string, unknown>;
@@ -29,6 +35,7 @@ export function validateContact(body: unknown): ValidationResult {
 
   if (!name) return { ok: false, error: 'Name is required.', field: 'name' };
   if (name.length > LIMITS.name) return { ok: false, error: 'Name is too long.', field: 'name' };
+  if (hasLink(name)) return { ok: false, error: "Name can't contain a link.", field: 'name' };
   if (!EMAIL.test(email) || email.length > LIMITS.email)
     return { ok: false, error: 'That email address does not look right.', field: 'email' };
   if (message.length < 10) return { ok: false, error: 'Say a little more (10+ characters).', field: 'message' };

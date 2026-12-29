@@ -9,14 +9,14 @@ not part of that build. Mail goes out through Resend (eu-west-1, domain `carlton
 
 | Route | Method | What it does |
 | --- | --- | --- |
-| `/api/contact` | POST | Contact form. Honeypot, validation, suppression-list gate, then two sends: notification to Carlton (reply-to = visitor) and a receipt to the visitor (reply-to = Carlton, `List-Unsubscribe` headers). Returns `{ ok, id, ack }`. |
+| `/api/contact` | POST | Contact form. Origin check, honeypot, validation (no links in `name`), suppression-list gate, then two sends: notification to Carlton (reply-to = visitor) and a receipt to the visitor (reply-to = Carlton, `List-Unsubscribe` headers). A message with a link in it gets no receipt, and its notification subject starts with `[link]`. Returns `{ ok, id, ack }`; no `ack` means no receipt was sent. |
 | `/api/status` | GET `?id=` | Proxies `emails.get(id)` and returns only `{ last_event }`, so the form can show whether the receipt was accepted or bounced. |
 | `/api/webhook` | POST | Resend event receiver. Verifies the Svix signature over the raw body, logs one JSON line per event, and emails Carlton when a receipt bounces or is reported as spam. |
 | `/api/unsubscribe` | GET / POST `?t=` | "This wasn't me" link in the receipt and the one-click `List-Unsubscribe-Post` target. GET only shows a confirm page; POST (the page's button, or the RFC 8058 one-click body) adds the address to the Resend suppression list. |
 | `/api/block` | GET / POST `?t=` | "Block this sender" link in Carlton's notification. GET confirms, POST blocks. Same suppression list; `/api/contact` refuses suppressed addresses with a fake 200. |
 
 `lib/` holds the shared pieces: `cors.ts` (origin allowlist, preflight), `validate.ts` (field
-rules + `esc`), `unsub.ts` (HMAC tokens), `page.ts` (the SYS-op confirm/result pages), `templates.ts` (the two emails, HTML + text).
+rules, `hasLink`, `esc`), `unsub.ts` (HMAC tokens), `page.ts` (the SYS-op confirm/result pages), `templates.ts` (the two emails, HTML + text).
 
 ## The flow
 
@@ -54,9 +54,9 @@ server-side only, never in the site bundle, never in git. The API key needs **Fu
 ## Emails (`lib/templates.ts`)
 
 Both emails are a stack of operator cards in the site's patch grammar. Receipt: note (with
-reply / vCard / "This wasn't me"), `view · your_field`, channels, receipt strip. Notification:
+reply / vCard / "This wasn't me"), channels, receipt strip. Notification:
 the message with reply / open-in-Resend / block rows, `view · their_field`, input readout,
-relay strip. The field image is one 600×120 PNG the contact page renders from the visitor's
+relay strip. The field image (notification only) is one 600×120 PNG the contact page renders from the visitor's
 own background settings, attached inline as `cid:hero`.
 
 Rendering rules that came out of testing in Apple Mail, Proton, Gmail and Outlook.com
@@ -87,6 +87,14 @@ curl -i -X POST https://api.carlton.dev/api/contact \
 curl -s 'https://api.carlton.dev/api/status?id=<uuid>' -H 'Origin: https://carlton.dev'
 ```
 
+## The receipt carries nothing the visitor sent
+
+On 28 and 29 December 2026 a bot used the form to send links to strangers: the victim's
+address in `email`, the link in `name`, and the receipt opened with "Hi <name>". The bot ran
+the real page, left the honeypot empty and waited 18 to 50 seconds before sending. So the
+receipt has no name, message, field label or image in it, and the `Receipt` type in
+`lib/templates.ts` keeps it that way. `tests/unit/contact.test.mjs` checks it.
+
 ## Links in email are fetched without a click
 
 Apple Mail's link preview, Outlook Safe Links, Proofpoint and Gmail's scanners all GET
@@ -99,7 +107,8 @@ unsubscribe is a POST.
 
 - Webhook is not idempotent (Resend retries on non-2xx; a duplicate costs a duplicate log
   line and, on a bounce, a duplicate alert). A real receiver would store `svix-id`.
-- No rate limit or captcha. Honeypot + suppression gate only. Cloudflare Turnstile would be
-  the next step if spam shows up.
+- No rate limit or captcha. Both are needed before receipts go back on
+  (`AUTOREPLY_ENABLED=1`): Cloudflare Turnstile, one receipt per address per day, and an
+  hourly total.
 - Hotmail/Outlook.com junks the first sends from a new domain (pure reputation; auth passes,
   mail-tester 9.5/10). Marking one as not junk moves the sender to the trusted list.
