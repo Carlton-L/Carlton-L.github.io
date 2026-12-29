@@ -29,6 +29,10 @@ const links = [
 // ever sees this URL.
 const MAIL_ENDPOINT = 'https://api.carlton.dev/api/contact';
 
+// Cloudflare Turnstile, the bot check. Public by design; its secret half is TURNSTILE_SECRET_KEY
+// in Vercel (mail/lib/turnstile.ts).
+const TURNSTILE_KEY = '0x4AAAAAAHIJij0fDfeKXot1';
+
 // Flex layout: the page is a column of rows. Words: flexLayout in src/lib/patch-field.js.
 // 'area:w' is a card w twelfths wide. inset is side padding in columns. gap and mt are grid units (26px).
 const layout = {
@@ -80,7 +84,7 @@ const layout = {
 
     <Operator id="ctMsg" name="input · send_message" type="txt" area="msg" ports="both">
       <div class="ct-stage">
-      <form class="ct-form" id="ctForm" data-endpoint={MAIL_ENDPOINT} novalidate>
+      <form class="ct-form" id="ctForm" data-endpoint={MAIL_ENDPOINT} data-turnstile={TURNSTILE_KEY} novalidate>
         <label class="ct-f">
           <span class="ct-label">name</span>
           <input class="ct-in" name="name" type="text" autocomplete="name" maxlength="120" required />
@@ -103,6 +107,11 @@ const layout = {
           <span class="ct-hint">goes straight to my inbox</span>
         </div>
       </form>
+      <!-- the bot check: empty and unseen unless Cloudflare wants a click, then it covers the form -->
+      <div class="ct-check" id="ctCheck" inert>
+        <p class="ct-done-p" role="status" id="ctCheckP"></p>
+        <div id="ctTurnstile"></div>
+      </div>
       <div class="ct-done" id="ctDone" hidden>
         <p class="ct-done-h" id="ctDoneH">sent ✓</p>
         <p class="ct-done-p ph-no-capture" id="ctDoneP">Thanks. It's in my inbox.</p>
@@ -135,6 +144,9 @@ receipt  reports on send
   const btn = form.querySelector('.ct-send');
   const endpoint = form.dataset.endpoint;
   const statusUrl = endpoint.replace(/\/contact$/, '/status');
+  const check = document.getElementById('ctCheck');
+  const checkP = document.getElementById('ctCheckP');
+  const slot = document.getElementById('ctTurnstile');
   const IDLE = [['state', 'idle'], ['via', 'resend api · eu-west-1'], ['receipt', 'reports on send']];
 
   /* ---- the network: send_message ─message→ resend_relay ----
@@ -194,6 +206,44 @@ receipt  reports on send
     relay.timeout(2500, tick);
   };
 
+  /* ---- the bot check (Cloudflare Turnstile). Its script loads when someone first focuses the
+          form. The check runs on send and gives a token that works once. ---- */
+  const API = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  let wid = null, settle = null;
+  const loadCheck = () => window.turnstile ? Promise.resolve() : (window.__tsLoad = window.__tsLoad || new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = API; s.async = true; s.onload = ok;
+    s.onerror = () => { window.__tsLoad = null; s.remove(); no(new Error('load')); }; // the next send tries again
+    document.head.appendChild(s);
+  }));
+  const ask = (on) => { /* Cloudflare wants a click */
+    if (!check) return;
+    check.classList.toggle('on', on);
+    check.toggleAttribute('inert', !on);
+    form.toggleAttribute('inert', on);
+    if (checkP) checkP.textContent = on ? 'One quick check before this sends.' : '';
+  };
+  const getToken = () => new Promise((ok, no) => {
+    let limit = 0;
+    const end = (fn, v) => { if (!settle) return; settle = null; clearTimeout(limit); ask(false); fn(v); };
+    settle = { ok: (t) => end(ok, t), no: () => end(no, new Error('check')), wait: () => clearTimeout(limit) };
+    limit = setTimeout(() => settle && settle.no(), 20000); // no answer; a person clicking gets longer
+    const fail = () => { if (settle) settle.no(); return true; };
+    loadCheck().then(() => {
+      if (!settle) return;
+      if (wid === null) wid = window.turnstile.render(slot, {
+        sitekey: form.dataset.turnstile, action: 'contact', theme: 'dark',
+        size: slot.clientWidth < 300 ? 'compact' : 'normal',
+        execution: 'execute', appearance: 'interaction-only', retry: 'never', 'response-field': false,
+        callback: (t) => { if (settle) settle.ok(t); },
+        'before-interactive-callback': () => { if (settle) { settle.wait(); ask(true); } },
+        'error-callback': fail, 'timeout-callback': fail, 'unsupported-callback': fail,
+      });
+      else window.turnstile.reset(wid);
+      window.turnstile.execute(wid);
+    }).catch(fail);
+  });
+
   const reset = () => {
     pollGen++; sentRows = null;
     if (doneH) doneH.textContent = 'sent ✓';
@@ -210,6 +260,13 @@ receipt  reports on send
     if (busy) return;
     setBusy(true);
     form.querySelectorAll('.ct-in').forEach((el) => el.classList.remove('bad'));
+    show([['state', 'checking ⟳'], ['via', 'cloudflare turnstile'], ['reply_to', short(p.email)]]);
+    try { p.turnstile = await getToken(); }
+    catch (e) {
+      show([['state', 'blocked'], ['why', 'bot check did not pass'], ['next', 'try again or email me']]);
+      setBusy(false);
+      return;
+    }
     show([['state', 'cooking ⟳'], ['call', 'POST /api/contact'], ['reply_to', short(p.email)], ['field', p.bg ? 'snapshot attached' : 'default']]);
     try {
       const res = await fetch(endpoint, {
@@ -296,6 +353,8 @@ receipt  reports on send
   const relay = N('ctRelay', { ins: { message: deliver } });
   const input = N('ctMsg', { outs: { message: 'object' } });
 
+  form.addEventListener('focusin', () => { loadCheck().catch(() => {}); }, { once: true });
+  input.cleanup(() => { if (settle) settle.no(); if (wid !== null && window.turnstile) window.turnstile.remove(wid); wid = null; });
   input.listen(form, 'submit', (ev) => {
     ev.preventDefault();
     const fd = new FormData(form);
@@ -398,6 +457,15 @@ receipt  reports on send
     animation: ct-in var(--duration-normal) var(--ease-out);
   }
   .ct-done[hidden] { display: none; }
+  /* opacity, so Turnstile can run in it unseen */
+  .ct-check {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; gap: 12px; align-items: flex-start; justify-content: center;
+    background: var(--bg-elevated);
+    opacity: 0; pointer-events: none;
+  }
+  .ct-check.on { opacity: 1; pointer-events: auto; }
+  #ctTurnstile { width: 100%; }
   @keyframes ct-in { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .ct-done { animation: none; } }
   .ct-done-h { font-family: var(--font-mono); font-size: 12px; color: var(--signal); }

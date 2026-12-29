@@ -328,6 +328,10 @@ const answered = (list, a) => list.some((e) => e.event === 'consent_answered' &&
     posted++;
     return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ id: 'harness-0001', ack: null }) });
   });
+  // Turnstile, passing at once
+  await page.context().route('https://challenges.cloudflare.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `(() => {
+    let o; window.turnstile = { render: (el, opts) => { o = opts; return 'w'; }, execute: () => setTimeout(() => o.callback('t'), 50), reset() {}, remove() {} };
+  })()` }));
   const mark = host.captured.length;
   const custom = () => since(mark).filter((e) => !e.event.startsWith('$'));
   const own = (props) => Object.fromEntries(Object.entries(props).filter(([k]) => !k.startsWith('$') && !['token', 'distinct_id', 'mode'].includes(k)));

@@ -9,7 +9,7 @@ import { build } from 'esbuild';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 Object.assign(process.env, {
   RESEND_API_KEY: 're_test', CONTACT_TO: 'owner@example.com', CONTACT_FROM: 'Site <contact@example.com>',
-  UNSUB_SECRET: 'test', ALLOWED_ORIGINS: 'https://carlton.dev', AUTOREPLY_ENABLED: '1',
+  UNSUB_SECRET: 'test', ALLOWED_ORIGINS: 'https://carlton.dev', AUTOREPLY_ENABLED: '1', TURNSTILE_SECRET_KEY: 'ts_test',
 });
 
 const FAKE = `export class Resend {
@@ -26,6 +26,15 @@ const out = await build({
 });
 const { handler, hasLink } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 
+// Cloudflare's answer to the token. A test can swap it; null means no answer.
+const PASS = { success: true, action: 'contact', hostname: 'carlton.dev' };
+let verdict = PASS, asked = [];
+globalThis.fetch = async (url, init) => {
+  asked.push({ url, body: Object.fromEntries(init.body) });
+  if (!verdict) throw new Error('down');
+  return { json: async () => verdict };
+};
+
 async function post(body, origin = 'https://carlton.dev') {
   globalThis.__sent = [];
   const r = { code: 0, json: null };
@@ -33,7 +42,7 @@ async function post(body, origin = 'https://carlton.dev') {
   await handler({ method: 'POST', headers: origin ? { origin } : {}, query: {}, body }, res);
   return { ...r, sent: globalThis.__sent };
 }
-const GOOD = { name: 'Zebedee', email: 'someone@example.org', message: 'Marmalade question about a role' };
+const GOOD = { name: 'Zebedee', email: 'someone@example.org', message: 'Marmalade question about a role', turnstile: 'token-1' };
 
 test('a plain message sends a notification and a receipt', async () => {
   const r = await post(GOOD);
@@ -81,6 +90,38 @@ test('a request from another origin, or with none, is refused', async () => {
   for (const o of ['https://evil.example', '']) {
     const r = await post(GOOD, o);
     assert.equal(r.code, 403);
+    assert.equal(r.sent.length, 0);
+  }
+});
+
+test('the token is checked with Cloudflare before anything is sent', async () => {
+  asked = [];
+  assert.equal((await post(GOOD)).code, 200);
+  assert.deepEqual(asked, [{ url: 'https://challenges.cloudflare.com/turnstile/v0/siteverify', body: { secret: 'ts_test', response: 'token-1' } }]);
+});
+
+test('a missing, refused or borrowed token sends nothing', async (t) => {
+  t.after(() => { verdict = PASS; });
+  for (const turnstile of [undefined, '', 42, 'x'.repeat(2049)]) {
+    const r = await post({ ...GOOD, turnstile });
+    assert.equal(r.code, 403);
+    assert.equal(r.sent.length, 0);
+  }
+  for (const v of [{ success: false, 'error-codes': ['timeout-or-duplicate'] }, { ...PASS, action: 'login' }, { ...PASS, hostname: 'localhost' }]) {
+    verdict = v;
+    const r = await post(GOOD);
+    assert.equal(r.code, 403, JSON.stringify(v));
+    assert.equal(r.sent.length, 0);
+  }
+});
+
+test('when the check itself is broken the visitor is told to email', async (t) => {
+  t.after(() => { verdict = PASS; });
+  for (const v of [null, { success: false, 'error-codes': ['invalid-input-secret'] }]) {
+    verdict = v;
+    const r = await post(GOOD);
+    assert.equal(r.code, 503);
+    assert.match(r.json.error, /Email me directly/);
     assert.equal(r.sent.length, 0);
   }
 });

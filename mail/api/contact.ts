@@ -2,12 +2,14 @@ import type { VercelRequest, VercelResponse } from '../lib/vercel';
 import { Resend } from 'resend';
 import { cors, originAllowed } from '../lib/cors.js';
 import { hasLink, validateContact } from '../lib/validate.js';
+import { checkTurnstile } from '../lib/turnstile.js';
 import { makeToken } from '../lib/unsub.js';
 import { receiptHtml, receiptText, notifyHtml, notifyText, PALETTE_HOT, type Ctx } from '../lib/templates.js';
 
 /**
  * POST /api/contact
- * Body: { name, email, message, website?, bg?, field? }
+ * Body: { name, email, message, turnstile, website?, bg?, field? }
+ *   turnstile = the widget's token, checked with Cloudflare before anything is sent
  *   website = honeypot, must be empty
  *   bg      = base64 PNG, one 600x120 frame of the visitor's dither field, shown as a VIEW op (cid:hero)
  *   field   = short label of their settings, e.g. "GRN · RIDGE · BAYER2 · density 0.77"
@@ -40,9 +42,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const to = process.env.CONTACT_TO;
   const from = process.env.CONTACT_FROM;
   const unsubSecret = process.env.UNSUB_SECRET;
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
   const base = process.env.PUBLIC_BASE_URL || 'https://carlton-dev.vercel.app';
-  if (!apiKey || !to || !from) {
-    console.error('contact: missing env', { apiKey: !!apiKey, to: !!to, from: !!from });
+  if (!apiKey || !to || !from || !turnstileSecret) {
+    console.error('contact: missing env', { apiKey: !!apiKey, to: !!to, from: !!from, turnstile: !!turnstileSecret });
     return res.status(500).json({ error: 'Mail is not configured.' });
   }
 
@@ -58,6 +61,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const v = validateContact(body);
   if (!v.ok) return res.status(400).json({ error: v.error, field: v.field });
   const { name, email, message } = v.data;
+
+  // After validation, so a typo doesn't use up the token
+  const human = await checkTurnstile(body?.turnstile, turnstileSecret);
+  if (human === 'failed') return res.status(403).json({ error: 'Bot check failed. Try again.' });
+  if (human === 'down') return res.status(503).json({ error: 'Could not send right now. Email me directly instead.' });
+
   const linked = hasLink(message);
   const sendReceipt = process.env.AUTOREPLY_ENABLED === '1' && !linked;
   const ackState = sendReceipt ? 'queued' : linked ? 'skipped, link in message' : 'off';
