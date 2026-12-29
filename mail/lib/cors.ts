@@ -5,6 +5,10 @@ const allowed = (process.env.ALLOWED_ORIGINS ?? 'https://carlton.dev')
   .map((s) => s.trim())
   .filter(Boolean);
 
+/** CORS headers only ask the browser to hold back the answer; the request still runs. This refuses it.
+ *  A script can fake the header, so it only stops the lazy ones. */
+export const originAllowed = (req: VercelRequest) => allowed.includes(req.headers.origin ?? '');
+
 /**
  * Browser-facing endpoints only. The site is on GitHub Pages and this function
  * is on vercel.app, so every call is cross-origin; the browser sends a

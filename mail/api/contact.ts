@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '../lib/vercel';
 import { Resend } from 'resend';
-import { cors } from '../lib/cors.js';
-import { validateContact } from '../lib/validate.js';
+import { cors, originAllowed } from '../lib/cors.js';
+import { hasLink, validateContact } from '../lib/validate.js';
 import { makeToken } from '../lib/unsub.js';
 import { receiptHtml, receiptText, notifyHtml, notifyText, PALETTE_HOT, type Ctx } from '../lib/templates.js';
 
@@ -18,9 +18,12 @@ import { receiptHtml, receiptText, notifyHtml, notifyText, PALETTE_HOT, type Ctx
  *   2. receipt → the visitor (AUTOREPLY_ENABLED=1). from = our domain,
  *      reply_to = Carlton. Carries List-Unsubscribe so mail clients offer
  *      their own one-click "stop", same endpoint as "This wasn't me".
+ *      Carries nothing the visitor sent: the address may be a stranger's.
+ *      Not sent when the message has a link in it; the notification's
+ *      subject starts with [link] instead.
  *
- * Both carry the visitor's field snapshot as an inline attachment (cid:hero),
- * rendered by the templates as a `view · your_field` / `view · their_field` op.
+ * The notification carries the visitor's field snapshot as an inline attachment
+ * (cid:hero), rendered by the templates as a `view · their_field` op.
  * The response { ok, id, ack } lets the form poll /api/status for the receipt.
  * Why `from` can't be the visitor: SPF/DKIM/DMARC authenticate the From domain;
  * we can only sign for carlton.dev. reply_to carries no such rule.
@@ -31,6 +34,7 @@ const PNG_B64 = /^iVBORw0KGgo/; // base64 of the PNG signature
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!originAllowed(req)) return res.status(403).json({ error: 'Origin not allowed.' });
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO;
@@ -54,6 +58,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const v = validateContact(body);
   if (!v.ok) return res.status(400).json({ error: v.error, field: v.field });
   const { name, email, message } = v.data;
+  const linked = hasLink(message);
+  const sendReceipt = process.env.AUTOREPLY_ENABLED === '1' && !linked;
+  const ackState = sendReceipt ? 'queued' : linked ? 'skipped, link in message' : 'off';
 
   // Optional field snapshot: strictly a PNG, strictly small, or dropped.
   let bg: string | null = null;
@@ -83,9 +90,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     from,
     to,
     replyTo: email,
-    subject: `carlton.dev: ${name}`,
-    text: notifyText({ ...ctx, ackState: process.env.AUTOREPLY_ENABLED === '1' ? 'queued' : 'off' }),
-    html: notifyHtml({ ...ctx, id: notifyId, ackState: process.env.AUTOREPLY_ENABLED === '1' ? 'queued' : 'off', resendUrl: 'https://resend.com/emails' }),
+    subject: `${linked ? '[link] ' : ''}carlton.dev: ${name}`,
+    text: notifyText({ ...ctx, ackState }),
+    html: notifyHtml({ ...ctx, id: notifyId, ackState, resendUrl: 'https://resend.com/emails' }),
     headers: { 'X-Entity-Ref-ID': notifyId },
     tags: [{ name: 'kind', value: 'contact-notify' }],
     attachments,
@@ -102,8 +109,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // 2. Receipt to the visitor (best effort; never fails the request)
   let ackId: string | undefined;
-  if (process.env.AUTOREPLY_ENABLED === '1') {
-    const c = { ...ctx, id };
+  if (sendReceipt) {
+    const c = { id, when, sig, unsubUrl };
     const ack = await resend.emails.send({
       from,
       to: email,
@@ -115,7 +122,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
         : undefined,
       tags: [{ name: 'kind', value: 'contact-ack' }],
-      attachments,
     });
     if (ack.error) console.error('contact: autoreply failed', ack.error);
     else ackId = ack.data?.id;
