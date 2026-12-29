@@ -113,9 +113,16 @@ const layout = {
         <div id="ctTurnstile"></div>
       </div>
       <div class="ct-done" id="ctDone" hidden>
-        <p class="ct-done-h" id="ctDoneH">sent ✓</p>
-        <p class="ct-done-p ph-no-capture" id="ctDoneP">Thanks. It's in my inbox.</p>
-        <button class="chip chipbtn" type="button" id="ctAgain">▶ send another</button>
+        <canvas class="ct-print" id="ctPrint" role="img" aria-label="A picture of the site's background with your settings"></canvas>
+        <div class="ct-cap">
+          <p class="ct-done-h">sent ✓</p>
+          <p class="ct-done-p ph-no-capture" id="ctDoneP">Thanks. It's in my inbox, with this picture of the background you left the site on.</p>
+          <p class="ct-meta" id="ctMeta"></p>
+          <div class="ct-row">
+            <button class="chip chipbtn" type="button" id="ctSave">▶ save the picture</button>
+            <button class="chip chipbtn" type="button" id="ctAgain">▶ send another</button>
+          </div>
+        </div>
       </div>
       </div>
     </Operator>
@@ -123,7 +130,7 @@ const layout = {
     <Operator id="ctRelay" name="sys · resend_relay" type="sys" area="relay" ports="in">
       <pre class="ct-log ph-no-capture" id="ctLog" aria-live="polite">state    idle
 via      resend api · eu-west-1
-receipt  reports on send
+picture  taken when you send
 </pre>
     </Operator>
   </PatchField>
@@ -138,16 +145,15 @@ receipt  reports on send
   const relayOp = document.getElementById('ctRelay');
   const msgOp = document.getElementById('ctMsg');
   const done = document.getElementById('ctDone');
-  const doneH = document.getElementById('ctDoneH');
+  const print = document.getElementById('ctPrint');
   const doneP = document.getElementById('ctDoneP');
   const again = document.getElementById('ctAgain');
   const btn = form.querySelector('.ct-send');
   const endpoint = form.dataset.endpoint;
-  const statusUrl = endpoint.replace(/\/contact$/, '/status');
   const check = document.getElementById('ctCheck');
   const checkP = document.getElementById('ctCheckP');
   const slot = document.getElementById('ctTurnstile');
-  const IDLE = [['state', 'idle'], ['via', 'resend api · eu-west-1'], ['receipt', 'reports on send']];
+  const IDLE = [['state', 'idle'], ['via', 'resend api · eu-west-1'], ['picture', 'taken when you send']];
 
   /* ---- the network: send_message ─message→ resend_relay ----
      Submitting emits on the message port; the runtime routes it along the
@@ -179,33 +185,6 @@ receipt  reports on send
     if (btn) btn.disabled = on;
     form.querySelectorAll('.ct-in').forEach((el) => { el.disabled = on; });
   };
-  /* ---- receipt tracking: poll /api/status for the auto-reply's last_event.
-          Hard bounces (typo'd address) usually come back within seconds because
-          the receiving server refuses during the SMTP conversation itself.
-          Vocabulary: "accepted" = their server took it (SMTP 250), never "in inbox". ---- */
-  let pollGen = 0, sentRows = null;
-  const receiptLine = (v) => { if (!sentRows) return; sentRows[2] = ['receipt', v]; show(sentRows); };
-  const watchReceipt = (id, email) => {
-    const gen = ++pollGen;
-    const t0 = Date.now();
-    const tick = async () => {
-      if (gen !== pollGen) return;
-      let ev = null;
-      try { const r = await fetch(statusUrl + '?id=' + encodeURIComponent(id)); const j = await r.json(); ev = j.last_event || null; } catch (e) {}
-      if (gen !== pollGen) return;
-      if (ev === 'delivered') { receiptLine('accepted by their server ✓'); return; }
-      if (ev === 'bounced' || ev === 'failed' || ev === 'suppressed') {
-        receiptLine('bounced ✗ · check the address');
-        if (doneH) doneH.textContent = 'sent ✓ · receipt bounced';
-        if (doneP) doneP.textContent = 'Your message reached me, but the receipt to ' + email + ' bounced. If that address has a typo, send again with the right one so I can reply.';
-        return;
-      }
-      if (ev === 'delivery_delayed') receiptLine('delayed · their server is slow');
-      if (Date.now() - t0 < 45000) relay.timeout(3000, tick); else receiptLine('queued · no word yet');
-    };
-    relay.timeout(2500, tick);
-  };
-
   /* ---- the bot check (Cloudflare Turnstile). Its script loads when someone first focuses the
           form. The check runs on send and gives a token that works once. ---- */
   const API = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -227,8 +206,9 @@ receipt  reports on send
     let limit = 0;
     const end = (fn, v) => { if (!settle) return; settle = null; clearTimeout(limit); ask(false); fn(v); };
     settle = { ok: (t) => end(ok, t), no: () => end(no, new Error('check')), wait: () => clearTimeout(limit) };
-    limit = setTimeout(() => settle && settle.no(), 20000); // no answer; a person clicking gets longer
-    const fail = () => { if (settle) settle.no(); return true; };
+    limit = setTimeout(() => fail(), 20000); // no answer; a person clicking gets longer
+    /* the code goes to the console: developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes */
+    const fail = (code) => { if (settle) { console.warn('[contact] turnstile:', code instanceof Error ? 'did not load' : code || 'no answer'); settle.no(); } return true; };
     loadCheck().then(() => {
       if (!settle) return;
       if (wid === null) wid = window.turnstile.render(slot, {
@@ -244,10 +224,14 @@ receipt  reports on send
     }).catch(fail);
   });
 
+  /* the card is a VIEW while it shows the picture */
+  const label = (on) => {
+    msgOp.classList.toggle('printed', on);
+    msgOp.querySelector('.oname').textContent = on ? 'view · your_field' : 'input · send_message';
+    msgOp.querySelector('.otyp').textContent = on ? 'VIEW' : 'TXT';
+  };
   const reset = () => {
-    pollGen++; sentRows = null;
-    if (doneH) doneH.textContent = 'sent ✓';
-    if (doneP) doneP.textContent = "Thanks. It's in my inbox.";
+    shot = null; label(false);
     form.reset();
     form.querySelectorAll('.ct-in').forEach((el) => el.classList.remove('bad'));
     form.classList.remove('sent');
@@ -256,6 +240,8 @@ receipt  reports on send
     show(IDLE);
     form.querySelector('[name="name"]') && form.querySelector('[name="name"]').focus();
   };
+  /* why a send failed, for analytics; never the form's contents */
+  const failed = (reason) => { if (window.track) window.track('message_failed', { reason }); };
   const deliver = async (p) => {
     if (busy) return;
     setBusy(true);
@@ -263,6 +249,7 @@ receipt  reports on send
     show([['state', 'checking ⟳'], ['via', 'cloudflare turnstile'], ['reply_to', short(p.email)]]);
     try { p.turnstile = await getToken(); }
     catch (e) {
+      failed('check');
       show([['state', 'blocked'], ['why', 'bot check did not pass'], ['next', 'try again or email me']]);
       setBusy(false);
       return;
@@ -276,24 +263,32 @@ receipt  reports on send
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) {
+        failed('http ' + res.status);
         if (j.field) { const f = form.querySelector('[name="' + j.field + '"]'); f && f.classList.add('bad'); f && f.focus(); }
-        show([['state', 'error ' + res.status], ['msg', j.error || 'send failed'], ['reply_to', short(p.email)]]);
+        show([['state', 'error ' + res.status], ['msg', j.error || 'send failed'], j.field ? ['reply_to', short(p.email)] : ['next', 'try again or email me']]);
+      } else if (!j.id) {
+        /* a 200 with no id is the honeypot's answer. If autofill filled the hidden field for a
+           person, they need to know it didn't arrive. */
+        failed('dropped');
+        show([['state', 'error'], ['msg', 'could not send'], ['next', 'use the email link']]);
       } else {
         glow();
         if (window.track) window.track('message_sent'); // never the form's contents
-        sentRows = [['state', 'sent ✓'], ['id', (j.id || '').slice(0, 8) + '…'], ['receipt', j.ack ? 'queued → ' + short(p.email) : 'off'], ['next', 'I read everything.']];
-        show(sentRows);
-        /* no ack = no receipt was sent (receipts are off, or the message has a link in it) */
-        if (j.ack) {
-          if (doneP) doneP.textContent = "Thanks. It's in my inbox and a receipt is on its way to yours.";
-          watchReceipt(j.ack, p.email);
-        }
+        show([['state', 'sent ✓'], ['id', (j.id || '').slice(0, 8) + '…'], ['picture', p.bg ? 'attached' : 'none'], ['next', 'I read everything.']]);
         /* overlay the sent panel; the form keeps its size underneath so the op (and the dither gutter behind it) never reflows */
         form.classList.add('sent');
         form.setAttribute('inert', '');
-        if (done) { done.hidden = false; again && again.focus(); }
+        if (done) {
+          done.hidden = false; label(true);
+          if (doneP) doneP.textContent = p.bg ? "Thanks. It's in my inbox, with this picture of the background you left the site on." : "Thanks. It's in my inbox.";
+          const meta = document.getElementById('ctMeta');
+          if (meta && shot) meta.textContent = shot.field + ' · ' + new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          develop(print, 1300);
+          again && again.focus({ preventScroll: true });
+        }
       }
     } catch (e) {
+      failed('network');
       show([['state', 'error'], ['msg', 'network, try the email link'], ['reply_to', short(p.email)]]);
     }
     setBusy(false);
@@ -306,7 +301,9 @@ receipt  reports on send
   const PALS = [['GRN', '#233b2c', '#3dff88'], ['AMB', '#3a2c14', '#e8a317'], ['CYN', '#15303d', '#56b4e9'], ['MONO', '#26262a', '#9f9f98']];
   const NOISE = ['FBM', 'RIDGE', 'PLASMA'], DITH = ['BAYER4', 'BAYER2', 'SCAN', 'STATIC'];
   const B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], B2 = [[0, 2], [3, 1]];
-  const snapshot = () => {
+  /* the visitor's field at any size. The same seed gives the same field, so the picture on the
+     page and the one in the email match: the email's is the top left of this one. */
+  const paint = (W, H, seed) => {
     try {
       const P = { density: 0.77, scale: 3, pal: 0, noiseT: 1, ditherT: 1 };
       let saved = {};
@@ -316,14 +313,12 @@ receipt  reports on send
       const s = Math.max(2, Math.min(6, Math.round(P.scale)));
       const pal = PALS[P.pal];
       const field = pal[0] + ' · ' + NOISE[P.noiseT] + ' · ' + DITH[P.ditherT] + ' · density ' + (+P.density).toFixed(2);
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return { field };
-      const W = 600, H = 120, FW = Math.ceil(W / s), FH = Math.ceil(H / s);
+      const FW = Math.ceil(W / s), FH = Math.ceil(H / s);
       const oc = document.createElement('canvas'); oc.width = FW; oc.height = FH;
       const octx = oc.getContext('2d'); if (!octx) return { field };
       const img = octx.createImageData(FW, FH), d = img.data;
       const h2 = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
       const [br, bgc, bb] = h2(pal[1]), [hr, hg, hb] = h2(pal[2]);
-      const seed = (Date.now() / 1000) | 0;
       const hash = (x, y, z) => { let h = (x * 374761393 + y * 668265263 + z * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
       const sm = (t) => t * t * (3 - 2 * t);
       const vn = (x, y, z) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const a = hash(xi, yi, z), b = hash(xi + 1, yi, z), c = hash(xi, yi + 1, z), e = hash(xi + 1, yi + 1, z); const u = sm(xf), v = sm(yf); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
@@ -344,10 +339,42 @@ receipt  reports on send
       ctx.fillStyle = '#0a0a0b'; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = false;
       ctx.drawImage(oc, 0, 0, FW, FH, 0, 0, FW * s, FH * s);
       if (s > 2) { ctx.fillStyle = '#0a0a0b'; for (let x = s - 1; x < W; x += s) ctx.fillRect(x, 0, 1, H); for (let y = s - 1; y < H; y += s) ctx.fillRect(0, y, W, 1); }
-      /* one 600x120 frame → the email's VIEW operator (cid:hero) */
-      const b64 = c.toDataURL('image/png').split(',')[1] || '';
-      return b64 && b64.length <= 60 * 1024 ? { field, bg: b64 } : { field };
+      return { field, c, cell: s };
     } catch (e) { return {}; }
+  };
+  let shot = null; /* { seed, field } of the message being sent */
+  const snapshot = () => {
+    const seed = (Date.now() / 1000) | 0, p = paint(600, 120, seed);
+    shot = { seed, field: p.field };
+    const b64 = p.c ? p.c.toDataURL('image/png').split(',')[1] || '' : '';
+    return b64 && b64.length <= 60 * 1024 ? { field: p.field, bg: b64 } : { field: p.field };
+  };
+  const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* the picture develops from the top, a cell at a time, behind one bright line. Runs once. */
+  const develop = (cv, ms) => {
+    if (!shot || !cv) return;
+    const W = Math.round(cv.clientWidth), H = Math.round(cv.clientHeight);
+    const p = paint(W, H, shot.seed); if (!p.c) return;
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    if (CALM) { g.drawImage(p.c, 0, 0); return; }
+    const t0 = performance.now(), mine = shot;
+    const step = () => {
+      if (shot !== mine) return;
+      const k = Math.min(1, (performance.now() - t0) / ms), y = Math.round((H * k) / p.cell) * p.cell;
+      g.fillStyle = '#0a0a0b'; g.fillRect(0, 0, W, H);
+      if (y > 0) g.drawImage(p.c, 0, 0, W, Math.min(H, y), 0, 0, W, Math.min(H, y));
+      if (k < 1) { g.fillStyle = '#3dff88'; g.fillRect(0, y, W, p.cell - 1); requestAnimationFrame(step); }
+    };
+    step();
+  };
+  /* saved from the browser's own copy, at twice the size. It is never uploaded for this. */
+  const save = (cv) => {
+    if (!cv || !cv.width) return;
+    const o = document.createElement('canvas'); o.width = cv.width * 2; o.height = cv.height * 2;
+    const g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, o.width, o.height);
+    const a = document.createElement('a'); a.href = o.toDataURL('image/png'); a.download = 'carlton-dev-field.png';
+    document.body.appendChild(a); a.click(); a.remove();
   };
 
   const relay = N('ctRelay', { ins: { message: deliver } });
@@ -370,6 +397,7 @@ receipt  reports on send
     if (LIVE) input.emit('message', p); else deliver(p);
   });
   if (again) input.listen(again, 'click', reset);
+  input.listen(document.getElementById('ctSave'), 'click', () => save(print));
 })();
 </script>
 
@@ -453,7 +481,7 @@ receipt  reports on send
   .ct-done {
     position: absolute; inset: 0;
     display: flex; flex-direction: column; gap: 8px; align-items: flex-start; justify-content: center;
-    background: var(--bg-elevated);
+    background: var(--bg-elevated); gap: 0; justify-content: flex-start; align-items: stretch;
     animation: ct-in var(--duration-normal) var(--ease-out);
   }
   .ct-done[hidden] { display: none; }
@@ -470,6 +498,14 @@ receipt  reports on send
   @media (prefers-reduced-motion: reduce) { .ct-done { animation: none; } }
   .ct-done-h { font-family: var(--font-mono); font-size: 12px; color: var(--signal); }
   .ct-done-p { font-size: 13px; color: var(--text-muted); line-height: 1.6; max-width: 40ch; margin-bottom: 4px; }
+  /* the picture runs to the card's edges, like every VIEW */
+  :global(body:not(.perform)) .ct-done { inset: -12px -14px; border-radius: 0 0 var(--radius-md) var(--radius-md); overflow: hidden; }
+  .ct-print { display: block; width: 100%; flex: 1 1 0; min-height: 0; background: var(--bg); object-fit: cover; object-position: 0 0; image-rendering: pixelated; }
+  .ct-cap { padding: 10px 14px 12px; border-top: 1px solid var(--border-color); }
+  :global(body.perform) .ct-cap { padding: 10px 0 0; }
+  .ct-cap .ct-done-p { max-width: none; margin: 3px 0 5px; font-size: 13px !important; line-height: 1.5 !important; }
+  .ct-meta { font-family: var(--font-mono); font-size: 10px !important; line-height: 1.5 !important; color: var(--text-dim); margin-bottom: 9px; max-width: none !important; }
+  :global(#ctMsg.printed .otyp) { background: var(--op-view-bg); color: var(--op-view-fg); }
   .ct-hint { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
 
   /* resend_relay readout */
@@ -483,6 +519,7 @@ receipt  reports on send
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 230px;
+    min-height: 6.8em; /* four lines, so the card never grows */
   }
   :global(#ctRelay.cooking) { border-color: var(--signal); box-shadow: 0 14px 50px rgba(61, 255, 136, 0.22); }
 </style>

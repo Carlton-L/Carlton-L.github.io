@@ -326,7 +326,7 @@ const answered = (list, a) => list.some((e) => e.event === 'consent_answered' &&
   await page.context().route('https://api.carlton.dev/**', (r) => {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
     posted++;
-    return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ id: 'harness-0001', ack: null }) });
+    return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ id: 'harness-0001' }) });
   });
   // Turnstile, passing at once
   await page.context().route('https://challenges.cloudflare.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `(() => {

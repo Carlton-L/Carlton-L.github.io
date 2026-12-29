@@ -164,12 +164,12 @@ test('a yes opts in and records, a no opts out', () => {
   assert.match(src, /window\.track\('consent_answered', \{ answer: a \}\)/);
 });
 
-test('the contact form sends nothing typed: fields stay masked, message_sent carries nothing', () => {
+test('the contact form sends nothing typed: fields stay masked, message_sent carries nothing, message_failed only why', () => {
   // E2. PostHog masks every input; nothing on the page may undo that
   const page = read('src/pages/contact.astro');
   for (const w of ['ph-unmask', 'data-ph-capture', 'ph-capture', 'maskAllInputs', 'posthog.']) assert.ok(!page.includes(w), w);
   const sends = page.match(/window\.track\([^)]*\)/g) || [];
-  assert.deepEqual(sends, ["window.track('message_sent')"]);
+  assert.deepEqual(sends, ["window.track('message_failed', { reason })", "window.track('message_sent')"]);
   // what's shown back to the visitor (their address) stays out of recordings
   assert.match(page, /class="ct-done-p ph-no-capture" id="ctDoneP"/);
   assert.match(page, /class="ct-log ph-no-capture" id="ctLog"/);
