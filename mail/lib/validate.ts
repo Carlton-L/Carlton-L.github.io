@@ -8,9 +8,9 @@ export type ValidationResult =
   | { ok: true; data: ContactInput }
   | { ok: false; error: string; field?: keyof ContactInput };
 
-// Deliberately loose: one @, something either side, no whitespace, a dot in the
-// domain. RFC 5322 is not the goal; catching "carlton@" and "hello" is.
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Loose about names, strict about shape: one plain address. The value goes into Reply-To, so
+// nothing that could make it a list or a display name gets through: no , ; : < > ( ) [ ] " or \.
+const EMAIL = /^[^\s@,;:<>()[\]"\\]+@(?:[^\s@,;:<>()[\]"\\./?#]+\.)+[^\s@,;:<>()[\]"\\./?#]{2,}$/;
 
 const LIMITS = { name: 120, email: 254, message: 4000 } as const;
 
@@ -44,7 +44,3 @@ export function validateContact(body: unknown): ValidationResult {
 
   return { ok: true, data: { name, email, message } };
 }
-
-/** Minimal HTML escaping for values interpolated into email bodies. */
-export const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
