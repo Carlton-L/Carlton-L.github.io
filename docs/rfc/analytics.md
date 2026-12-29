@@ -137,3 +137,8 @@ Cookieless visits get no location data and no bot filtering: PostHog hashes the 
   - No cable.
   - On a first visit it comes in half a second after the page: 220 ms, 16 px, fading in, down from the top in PATCH and up from the bottom in READ. This replaces "no entrance animation". It still floats, so nothing on the page moves.
   - After an answer it is hidden (`display: none`) instead of removed, because it persists across page changes.
+
+### 2026-12-29: failed messages
+
+- New event: `message_failed`, with `reason`: `check` (Turnstile didn't pass), `http <status>`, `network`, or `dropped` (the hidden trap field was filled). It never carries the form's contents. Turnstile can stop a real person, and nothing else would show it.
+- `message_sent` now fires only when the server really sent the message. Before, a bot caught by the trap field counted as a sent message, so counts before this date are too high.
